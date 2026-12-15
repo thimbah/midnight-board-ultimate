@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحميل Midnight Board Ultimate 2.1.2 — النسخة النهائية</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#0a0f1c;color:#e8e0c8;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:24px}
+  .card{max-width:520px;text-align:center;border:1px solid rgba(212,175,55,.35);border-radius:14px;padding:32px 28px;background:rgba(255,255,255,.03)}
+  h1{font-size:1.25rem;margin:0 0 8px}
+  p{color:#b8b2a0;font-size:.9rem;line-height:1.7}
+  button{margin-top:18px;background:#d4af37;color:#0a0f1c;border:0;border-radius:10px;padding:14px 28px;font-size:1rem;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.5;cursor:wait}
+  #status{margin-top:14px;font-size:.85rem;min-height:1.2em}
+  code{background:rgba(255,255,255,.08);padding:2px 6px;border-radius:4px;direction:ltr;display:inline-block}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>Midnight Board Ultimate 2.1.2</h1>
+  <p>النسخة النهائية المستقرة — كاملة وجاهزة للنشر.</p>
+  <p style="direction:ltr;text-align:left"><code>midnight-board-ultimate-2.1.2-final.zip</code><br>79 ميجابايت — 63 ملفاً</p>
+  <button id="dl">تحميل الملف المضغوط</button>
+  <div id="status"></div>
+</main>
+<script>
+const statusEl = document.getElementById('status');
+const btn = document.getElementById('dl');
+btn.addEventListener('click', async () => {
+  btn.disabled = true;
+  statusEl.textContent = 'جارٍ التحميل…';
+  try {
+    const res = await fetch('midnight-board-final.zip.txt');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const b64 = await res.text();
+    statusEl.textContent = 'جارٍ تجهيز الملف…';
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], {type: 'application/zip'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'midnight-board-ultimate-2.1.2-final.zip';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    statusEl.textContent = 'تم — تحقق من مجلد التنزيلات.';
+  } catch (e) {
+    statusEl.textContent = 'تعذّر التحميل: ' + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

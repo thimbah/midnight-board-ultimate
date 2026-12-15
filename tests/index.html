@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midnight Board — test suite</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; background: #0b0f18; color: #d8dde8; margin: 0; padding: 20px 22px 60px; }
+  h1 { font-size: 17px; color: #d8b877; margin: 0 0 4px; font-weight: 600; }
+  .sub { color: #7d8798; margin-bottom: 14px; }
+  #verdict { font-size: 15px; font-weight: 700; padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; background: #12192a; border: 1px solid #223049; }
+  #verdict.pass { color: #7fd18b; border-color: #2c5a3a; background: #0f1d15; }
+  #verdict.fail { color: #ff8a8a; border-color: #5a2c2c; background: #1d0f0f; }
+  #verdict.running { color: #d8b877; }
+  h2 { font-size: 13px; color: #9aa7bd; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: .08em; }
+  .row { padding: 2px 0 2px 2px; border-left: 2px solid transparent; }
+  .row .mark { display: inline-block; width: 18px; }
+  .row.ok .mark { color: #7fd18b; }
+  .row.bad { border-left-color: #7a2f2f; }
+  .row.bad .mark { color: #ff8a8a; }
+  .row.bad .msg { display: block; color: #ffb3b3; white-space: pre-wrap; margin: 2px 0 4px 18px; }
+  .ms { color: #5f6b7d; }
+  .skip { color: #8a94a6; }
+  @media print { body { background: #fff; color: #000; } }
+</style>
+</head>
+<body>
+<h1>Midnight Board — test suite</h1>
+<div class="sub">Rules, FEN, PGN, evaluation, engine, datasets, storage, i18n and UI flows.
+  Run it from the project root: <code>tests/index.html?only=ui</code> filters by name.</div>
+<div id="verdict" class="running" role="status" aria-live="polite">running…</div>
+<div id="results"></div>
+<script type="module">
+import { runAll } from "./suite.js";
+
+const out = document.getElementById("results");
+const verdict = document.getElementById("verdict");
+const filter = new URLSearchParams(location.search).get("only") || "";
+
+function render(report) {
+  out.replaceChildren();
+  let lastGroup = null;
+  for (const t of report.tests) {
+    if (t.group !== lastGroup) {
+      const h = document.createElement("h2");
+      h.textContent = t.group;
+      out.appendChild(h);
+      lastGroup = t.group;
+    }
+    const row = document.createElement("div");
+    row.className = "row " + (t.state === "pass" ? "ok" : t.state === "fail" ? "bad" : "skip");
+    const mark = document.createElement("span");
+    mark.className = "mark";
+    mark.textContent = t.state === "pass" ? "✔" : t.state === "fail" ? "✘" : "–";
+    const name = document.createElement("span");
+    name.textContent = t.name + " ";
+    const ms = document.createElement("span");
+    ms.className = "ms";
+    ms.textContent = t.ms + "ms";
+    row.append(mark, name, ms);
+    if (t.state === "fail") {
+      const msg = document.createElement("span");
+      msg.className = "msg";
+      msg.textContent = t.error;
+      row.appendChild(msg);
+    }
+    out.appendChild(row);
+  }
+  const { passed, failed, skipped, total } = report;
+  const ok = failed === 0 && total > 0;
+  verdict.className = ok ? "pass" : "fail";
+  verdict.textContent = `RESULT: ${ok ? "PASS" : "FAIL"} — ${passed}/${total} passed` +
+    (failed ? `, ${failed} failed` : "") + (skipped ? `, ${skipped} skipped` : "") +
+    ` (${report.ms}ms)`;
+  window.__testReport = { ...report, ok };
+  document.title = "Midnight Board tests — " + (ok ? "PASS" : "FAIL");
+}
+
+runAll({ filter, onUpdate: render }).then((report) => {
+  const done = document.createElement("div");
+  done.id = "done";
+  done.style.cssText = "margin-top:18px;padding:10px 12px;border-radius:8px;background:#12192a;border:1px solid #223049;font-weight:700";
+  const ok = report.failed === 0 && report.total > 0;
+  done.textContent = `SUITE-DONE ${ok ? "PASS" : "FAIL"} ${report.passed}/${report.total}${report.failed ? ` (${report.failed} failed)` : ""} in ${report.ms}ms`;
+  document.body.appendChild(done);
+});
+</script>
+</body>
+</html>

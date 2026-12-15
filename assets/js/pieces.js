@@ -1,0 +1,81 @@
+/* Vector chess pieces (45×45 grid). Original Midnight Board set. */
+const BASE = "M14 36.4h17c.5 2 .9 3.6 1.3 4.4.2.6-.3 1.2-1 1.2H13.7c-.7 0-1.2-.6-1-1.2.4-.8.8-2.4 1.3-4.4z";
+
+const ART = {
+  k: ["M22.5 7.8a4.9 4.9 0 0 1 0 9.8 4.9 4.9 0 0 1 0-9.8z",
+    "M18.8 16.9c.9 1.4 1.4 2.9 1.2 4.6-.2 1.9-1.4 3.6-2.2 5.5-1 2.3-1.5 5.3-1.5 9h12.4c0-3.7-.5-6.7-1.5-9-.8-1.9-2-3.6-2.2-5.5-.2-1.7.3-3.2 1.2-4.6z", BASE],
+  n: ["M25.6 5.6c-.8-.3-1.7-.4-2.5-.3-2 .3-3.9 1.4-5.2 3-1.5 1.8-2.4 4.1-3 6.4-.4 1.7-1.1 3.3-1.9 4.8-.9 1.6-2 3.1-2.6 4.9-.3 1 0 2 .9 2.6.8.5 1.9.5 2.8.1 1.2-.5 2.3-1.2 3.3-2.1-.1 2-.7 3.9-1.5 5.7-.9 2-1.5 4.2-1.6 6.4h17.3c.5-5.8.2-11.6-1.3-17.3-1-3.9-2.7-7.6-4.9-10.9-1-1.5-2.2-2.8-3.6-3.8-.9-.6-1.9-1.1-2.9-1.4z", BASE],
+  b: ["M22.5 4.4a2 2 0 0 1 0 4 2 2 0 0 1 0-4z",
+    "M22.5 8.4c5.3 2.1 8.4 5.7 8.4 9.7 0 3-1.7 5.5-4.3 7.2H18.4c-2.6-1.7-4.3-4.2-4.3-7.2 0-4 3.1-7.6 8.4-9.7z",
+    "M14.9 25.3h15.2v2.7H14.9z",
+    "M16.6 28h11.8c1 2.7 1.5 5.4 1.6 8.4H15c.1-3 .6-5.7 1.6-8.4z", BASE],
+  r: ["M12.9 9h4.5v3.2h3.4V9h3.4v3.2h3.4V9h4.5v6l-1.6 2.2v9.5l1.9 2.5v5.2H12.6v-5.2l1.9-2.5v-9.5L12.9 15z", BASE],
+  q: ["M13.2 13.4 17.8 16.4 22.5 8.2 27.2 16.4 31.8 13.4 30.4 21.4H13.6z",
+    "M14.2 21.4h16.6v2.6H14.2z",
+    "M15.2 24h14.6c1.3 4.2 1.9 8.2 1.8 12.4H13.4c-.1-4.2.5-8.2 1.8-12.4z",
+    "M12.4 11.6a1.6 1.6 0 0 1 0 3.2 1.6 1.6 0 0 1 0-3.2z",
+    "M17.8 14.2a1.4 1.4 0 0 1 0 2.8 1.4 1.4 0 0 1 0-2.8z",
+    "M22.5 6a1.7 1.7 0 0 1 0 3.4 1.7 1.7 0 0 1 0-3.4z",
+    "M27.2 14.2a1.4 1.4 0 0 1 0 2.8 1.4 1.4 0 0 1 0-2.8z",
+    "M32.6 11.6a1.6 1.6 0 0 1 0 3.2 1.6 1.6 0 0 1 0-3.2z", BASE],
+  p: ["M22.5 9.4a4.6 4.6 0 0 1 2.5 8.5c-.4.3-.6.7-.4 1.1.5 1.2 1.2 2.7 1.7 4.2h-7.6c.5-1.5 1.2-3 1.7-4.2.2-.4 0-.8-.4-1.1a4.6 4.6 0 0 1 2.5-8.5z",
+    "M17.6 25.2h9.8v2.2h-9.8z", BASE]
+};
+
+const DETAIL = {
+  n: [
+    { d: "M17.1 12.9a1.05 1.05 0 0 1 0 2.1 1.05 1.05 0 0 1 0-2.1z", dot: true },
+    { d: "M13.1 22.1c.9.2 1.7.8 2.2 1.6" },
+    { d: "M26 9c1.4 2.4 2.5 5 3.2 7.7.8 2.8 1.2 5.7 1.2 8.6" }
+  ],
+  b: [{ d: "M19.7 13.6l5.6 5.4", width: 1.6 }]
+};
+
+const SKIN = {
+  w: { fill: "url(#mbWhiteFill)", stroke: "#2a2016", detail: "rgba(42,32,22,.55)" },
+  b: { fill: "url(#mbBlackFill)", stroke: "#05070b", detail: "rgba(240,232,214,.5)" }
+};
+
+let defsReady = false;
+
+export function ensurePieceDefs() {
+  if (defsReady || document.getElementById("mbPieceDefs")) return;
+  const holder = document.createElement("div");
+  holder.innerHTML = `<svg id="mbPieceDefs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <defs>
+      <linearGradient id="mbWhiteFill" x1="0" y1="0" x2="0.35" y2="1">
+        <stop offset="0" stop-color="#fffdf6"/><stop offset="0.55" stop-color="#f6efdd"/><stop offset="1" stop-color="#e2d4b7"/>
+      </linearGradient>
+      <linearGradient id="mbBlackFill" x1="0" y1="0" x2="0.35" y2="1">
+        <stop offset="0" stop-color="#4b5563"/><stop offset="0.5" stop-color="#2a313b"/><stop offset="1" stop-color="#11161e"/>
+      </linearGradient>
+    </defs>
+  </svg>`;
+  document.body.prepend(holder.firstElementChild);
+  defsReady = true;
+}
+
+export function isWhitePiece(ch) { return ch === ch.toUpperCase(); }
+
+export function pieceSVG(ch) {
+  const kind = ch.toLowerCase();
+  const white = isWhitePiece(ch);
+  const skin = white ? SKIN.w : SKIN.b;
+  const art = ART[kind];
+  if (!art) return "";
+  const detail = DETAIL[kind] || [];
+  let paths = art.join(" ");
+  let detailMarkup = "";
+  for (const d of detail) {
+    if (d.dot) detailMarkup += `<path d="${d.d}" fill="${skin.detail}" stroke="none"/>`;
+    else detailMarkup += `<path d="${d.d}" fill="none" stroke="${skin.detail}" stroke-width="${d.width || 1.1}"/>`;
+  }
+  return `<svg viewBox="0 0 45 45" aria-hidden="true" focusable="false">
+    <g transform="translate(22.5 0) scale(1.1 1) translate(-22.5 0)">
+      <path d="${paths}" fill="${skin.fill}" stroke="${skin.stroke}" stroke-width="1.7" stroke-linejoin="round" paint-order="stroke"/>
+      ${detailMarkup}
+    </g>
+  </svg>`;
+}
+
+export const PIECE_KINDS = ["k", "q", "r", "b", "n", "p"];

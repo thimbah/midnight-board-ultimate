@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Midnight Board — performance harness</title>
+<style>
+  body { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: #0b0f18; color: #d8dde8; padding: 16px; }
+  h1 { font-size: 16px; color: #d8b877; margin: 0 0 8px; }
+  #out { white-space: pre-wrap; word-break: break-word; }
+  .ok { color: #7fd18b; } .bad { color: #ff8a8a; }
+  iframe { width: 1280px; height: 900px; border: 0; position: fixed; left: -4000px; top: 0; }
+</style>
+</head>
+<body>
+<h1>Midnight Board — performance harness</h1>
+<p id="status">running…</p>
+<pre id="out"></pre>
+<iframe id="frame" title="app under test"></iframe>
+<script>
+/*
+ * Boot-performance harness. Loads the application in a same-origin iframe,
+ * waits for it to settle, then reports resource counts, transferred bytes,
+ * DOMContentLoaded and the boot request list. It enforces the budget
+ * below and prints PASS/FAIL per line so a CI job (or a human) can read it.
+ *
+ *   tests/perf.html?target=../index.html&settle=6000
+ */
+const BUDGET = {
+  bootRequests: 20,          // main-frame resources requested during boot
+  bootTransferBytes: 700000, // HTML + CSS + JS on the wire (engine WASM is fetched inside the worker)
+  criticalDataBytes: 65536,  // data/*.json allowed at boot: puzzles and openings must be lazy
+  dclMs: 400                 // DOMContentLoaded in the iframe
+};
+
+const params = new URLSearchParams(location.search);
+const target = params.get("target") || "../index.html";
+const settleMs = Number(params.get("settle") || 6000);
+const frame = document.getElementById("frame");
+const out = document.getElementById("out");
+const statusEl = document.getElementById("status");
+
+const fmtBytes = (n) => {
+  if (!Number.isFinite(n)) return "n/a";
+  if (n > 1048576) return (n / 1048576).toFixed(2) + " MB";
+  if (n > 1024) return (n / 1024).toFixed(1) + " KB";
+  return n + " B";
+};
+
+function collect() {
+  const w = frame.contentWindow;
+  const perf = w.performance;
+  const entries = perf.getEntriesByType("resource").map((e) => ({
+    name: e.name.replace(location.origin, "").replace(/^.*\/\/[^/]+/, ""),
+    type: e.initiatorType,
+    transfer: e.transferSize || 0,
+    decoded: e.decodedBodySize || 0,
+    duration: Math.round(e.duration)
+  }));
+  const nav = perf.getEntriesByType("navigation")[0];
+  const paints = Object.fromEntries(perf.getEntriesByType("paint").map((p) => [p.name, Math.round(p.startTime)]));
+  const dataReqs = entries.filter((e) => /\/data\//.test(e.name));
+  const bootReqs = entries.filter((e) => !/\/data\//.test(e.name));
+  const sum = (list, key) => list.reduce((a, b) => a + b[key], 0);
+  const result = {
+    target,
+    url: location.href,
+    firstContentfulPaint: paints["first-contentful-paint"] ?? null,
+    firstPaint: paints["first-paint"] ?? null,
+    domContentLoaded: nav ? Math.round(nav.domContentLoadedEventEnd) : null,
+    loadEvent: nav ? Math.round(nav.loadEventEnd) : null,
+    bootRequests: bootReqs.length,
+    bootTransferBytes: sum(bootReqs, "transfer"),
+    bootDecodedBytes: sum(bootReqs, "decoded"),
+    dataRequests: dataReqs.map((e) => e.name),
+    dataTransferBytes: sum(dataReqs, "transfer"),
+    dataDecodedBytes: sum(dataReqs, "decoded"),
+    totalRequests: entries.length,
+    slowest: entries.slice().sort((a, b) => b.duration - a.duration).slice(0, 5)
+      .map((e) => `${e.name} ${e.duration}ms ${fmtBytes(e.decoded)}`),
+    view: (() => { try { return w.document.body.dataset.view || ""; } catch (err) { return ""; } })()
+  };
+  const checks = [
+    ["boot-requests", result.bootRequests, BUDGET.bootRequests, "≤"],
+    ["boot-transfer", result.bootTransferBytes, BUDGET.bootTransferBytes, "≤"],
+    ["critical-data", result.dataTransferBytes, BUDGET.criticalDataBytes, "≤"],
+    ["dcl-ms", result.domContentLoaded, BUDGET.dclMs, "≤"]
+  ];
+  result.budget = checks.map(([name, value, limit, dir]) => ({
+    name, value, limit, dir,
+    pass: value == null ? false : value <= limit
+  }));
+  result.verdict = result.budget.every((c) => c.pass) ? "PASS" : "FAIL";
+  result.done = "PERF-DONE";
+  return result;
+}
+
+frame.addEventListener("load", () => {
+  setTimeout(() => {
+    let result;
+    try {
+      result = collect();
+    } catch (err) {
+      statusEl.textContent = "measurement failed: " + err.message;
+      return;
+    }
+    window.__perfResult = result;
+    statusEl.innerHTML = `<span class="${result.verdict === "PASS" ? "ok" : "bad"}">${result.verdict}</span> — perf report written below`;
+    out.textContent = JSON.stringify(result, null, 2) + "\nPERF-DONE";
+    document.title = "PERF-DONE " + result.verdict;
+  }, settleMs);
+});
+frame.src = target;
+</script>
+</body>
+</html>
