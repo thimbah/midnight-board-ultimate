@@ -2,8 +2,9 @@
 const BASE = "M14 36.4h17c.5 2 .9 3.6 1.3 4.4.2.6-.3 1.2-1 1.2H13.7c-.7 0-1.2-.6-1-1.2.4-.8.8-2.4 1.3-4.4z";
 
 const ART = {
-  k: ["M22.5 7.8a4.9 4.9 0 0 1 0 9.8 4.9 4.9 0 0 1 0-9.8z",
-    "M18.8 16.9c.9 1.4 1.4 2.9 1.2 4.6-.2 1.9-1.4 3.6-2.2 5.5-1 2.3-1.5 5.3-1.5 9h12.4c0-3.7-.5-6.7-1.5-9-.8-1.9-2-3.6-2.2-5.5-.2-1.7.3-3.2 1.2-4.6z", BASE],
+  k: ["M21.3 2.4h2.4v2.8h2.9v2.3h-2.9v2.9h-2.4V7.5h-2.9V5.2h2.9z",
+    "M14.6 13.4l3.7 2.3 4.2-4.3 4.2 4.3 3.7-2.3-1.3 6H15.9z",
+    "M16.4 19.4h12.2c.7 3.4 1.2 6.8 1.4 10.2l1.6 4.6H13.4l1.6-4.6c.2-3.4.7-6.8 1.4-10.2z", BASE],
   n: ["M25.6 5.6c-.8-.3-1.7-.4-2.5-.3-2 .3-3.9 1.4-5.2 3-1.5 1.8-2.4 4.1-3 6.4-.4 1.7-1.1 3.3-1.9 4.8-.9 1.6-2 3.1-2.6 4.9-.3 1 0 2 .9 2.6.8.5 1.9.5 2.8.1 1.2-.5 2.3-1.2 3.3-2.1-.1 2-.7 3.9-1.5 5.7-.9 2-1.5 4.2-1.6 6.4h17.3c.5-5.8.2-11.6-1.3-17.3-1-3.9-2.7-7.6-4.9-10.9-1-1.5-2.2-2.8-3.6-3.8-.9-.6-1.9-1.1-2.9-1.4z", BASE],
   b: ["M22.5 4.4a2 2 0 0 1 0 4 2 2 0 0 1 0-4z",
     "M22.5 8.4c5.3 2.1 8.4 5.7 8.4 9.7 0 3-1.7 5.5-4.3 7.2H18.4c-2.6-1.7-4.3-4.2-4.3-7.2 0-4 3.1-7.6 8.4-9.7z",
@@ -23,6 +24,10 @@ const ART = {
 };
 
 const DETAIL = {
+  k: [
+    { d: "M16.5 17.1h12", width: 1.1 },
+    { d: "M22.5 22.4v7.6", width: 0.9 }
+  ],
   q: [
     { d: "M15.4 18.2c4.7 1.7 9.5 1.7 14.2 0", width: 0.9 },
     { d: "M18.9 27.1c-.4 3-.6 6.2-.6 9.3" },
@@ -53,25 +58,16 @@ const SKIN = {
   }
 };
 
-/* Pawns use a flat, fully saturated side colour instead of the shared
-   gradient so they stand out at a glance on both square colours. */
-const PAWN_FILL = { w: "#fdfaf3", b: "#0b0f18" };
+/* Every piece uses a flat, fully saturated side colour so all six kinds
+   read at a glance on both square colours. */
+const PIECE_FILL = { w: "#fdfaf3", b: "#0b0f18" };
 
 let defsReady = false;
 
 export function ensurePieceDefs() {
   if (defsReady || document.getElementById("mbPieceDefs")) return;
   const holder = document.createElement("div");
-  holder.innerHTML = `<svg id="mbPieceDefs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
-    <defs>
-      <linearGradient id="mbWhiteFill" x1="0" y1="0" x2="0.35" y2="1">
-        <stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#fdfaf2"/><stop offset="1" stop-color="#e9dec7"/>
-      </linearGradient>
-      <linearGradient id="mbBlackFill" x1="0" y1="0" x2="0.35" y2="1">
-        <stop offset="0" stop-color="#2f384b"/><stop offset="0.45" stop-color="#121723"/><stop offset="1" stop-color="#03050b"/>
-      </linearGradient>
-    </defs>
-  </svg>`;
+  holder.innerHTML = `<svg id="mbPieceDefs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"></svg>`;
   document.body.prepend(holder.firstElementChild);
   defsReady = true;
 }
@@ -91,7 +87,7 @@ export function pieceSVG(ch) {
     if (d.dot) detailMarkup += `<path d="${d.d}" fill="${skin.detail}" stroke="none"/>`;
     else detailMarkup += `<path d="${d.d}" fill="none" stroke="${skin.detail}" stroke-width="${d.width || 1.1}"/>`;
   }
-  const fill = kind === "p" ? PAWN_FILL[white ? "w" : "b"] : skin.fill;
+  const fill = PIECE_FILL[white ? "w" : "b"];
   return `<svg class="mb-piece mb-piece--${white ? "w" : "b"}" viewBox="0 0 45 45" aria-hidden="true" focusable="false">
     <g transform="translate(22.5 0) scale(1.12 1) translate(-22.5 0)">
       <path d="${paths}" fill="${fill}" stroke="${skin.stroke}" stroke-width="${skin.strokeWidth}" stroke-linejoin="round" paint-order="stroke"/>
