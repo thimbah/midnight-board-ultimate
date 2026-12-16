@@ -597,8 +597,17 @@ export function createAnalysisView({ engine, getSettings, savePosition, ensureEn
       state.searching = false;
       els.analyzeBtn.disabled = false;
       els.stopBtn.disabled = true;
+      const code = err && err.code;
+      if (code === "cancelled" || code === "engine-switched") {
+        setBadge(t("analysis.stopped"));
+        showBanner("");
+        return;
+      }
       setBadge(t("engine.error"), "error");
-      showBanner(err.message || t("engine.failedHint"));
+      let message = err && err.message ? err.message : t("engine.failedHint");
+      if (code === "integrity-mismatch") message = t("engine.integrityFailed");
+      else if (code === "download-failed" || code === "timeout") message = t("engine.downloadFailed");
+      showBanner(message);
     }
   }
 

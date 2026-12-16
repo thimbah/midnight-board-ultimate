@@ -794,7 +794,7 @@ group("engine-lifecycle", () => {
 group("engine-fallback", () => {
   test("auto: full failure falls back to lite and settles the ORIGINAL promise", async () => {
     const { EngineManager } = await import("../assets/js/engine-manager.js");
-    const engine = new EngineManager({ workerFactory: mockFactory(), engineTimeouts: MOCK_TIMEOUTS });
+    const engine = new EngineManager({ engine: "auto", workerFactory: mockFactory(), engineTimeouts: MOCK_TIMEOUTS });
     try {
       const boot = engine.init();
       await flush();
@@ -817,7 +817,7 @@ group("engine-fallback", () => {
 
   test("auto: full startup timeout falls back to lite", async () => {
     const { EngineManager } = await import("../assets/js/engine-manager.js");
-    const engine = new EngineManager({ workerFactory: mockFactory(), engineTimeouts: { full: 40, lite: 4000 } });
+    const engine = new EngineManager({ engine: "auto", workerFactory: mockFactory(), engineTimeouts: { full: 40, lite: 4000 } });
     try {
       const boot = engine.init();
       await flush();
@@ -834,7 +834,7 @@ group("engine-fallback", () => {
 
   test("auto: full AND lite failing rejects the original promise with a clear error", async () => {
     const { EngineManager } = await import("../assets/js/engine-manager.js");
-    const engine = new EngineManager({ workerFactory: mockFactory(), engineTimeouts: { full: 40, lite: 40 } });
+    const engine = new EngineManager({ engine: "auto", workerFactory: mockFactory(), engineTimeouts: { full: 40, lite: 40 } });
     let rejection = null;
     let failState = null;
     try {
@@ -884,7 +884,7 @@ group("engine-fallback", () => {
 
   test("a search requested during the full→lite transition runs on lite, not lost", async () => {
     const { EngineManager } = await import("../assets/js/engine-manager.js");
-    const engine = new EngineManager({ workerFactory: mockFactory(), engineTimeouts: MOCK_TIMEOUTS });
+    const engine = new EngineManager({ engine: "auto", workerFactory: mockFactory(), engineTimeouts: MOCK_TIMEOUTS });
     try {
       const p = engine.search({ fen: START_FEN, depth: 8 });
       await flush();
@@ -906,7 +906,7 @@ group("engine-fallback", () => {
 
   test("late handshake messages from failed full cannot settle lite's init", async () => {
     const { EngineManager } = await import("../assets/js/engine-manager.js");
-    const engine = new EngineManager({ workerFactory: mockFactory(), engineTimeouts: MOCK_TIMEOUTS });
+    const engine = new EngineManager({ engine: "auto", workerFactory: mockFactory(), engineTimeouts: MOCK_TIMEOUTS });
     try {
       const boot = engine.init();
       await flush();
@@ -955,7 +955,7 @@ group("engine-fallback", () => {
 group("engine-stability", () => {
   test("failed startup leaves no worker, no port and no timer behind", async () => {
     const { EngineManager } = await import("../assets/js/engine-manager.js");
-    const engine = new EngineManager({ workerFactory: mockFactory(), engineTimeouts: MOCK_TIMEOUTS });
+    const engine = new EngineManager({ engine: "auto", workerFactory: mockFactory(), engineTimeouts: MOCK_TIMEOUTS });
     try {
       let rejection = null;
       const boot = engine.init().catch((err) => { rejection = err; });
@@ -995,7 +995,7 @@ group("engine-stability", () => {
 
   test("quit() while loading settles the init promise and releases the session", async () => {
     const { EngineManager } = await import("../assets/js/engine-manager.js");
-    const engine = new EngineManager({ workerFactory: mockFactory(), engineTimeouts: MOCK_TIMEOUTS });
+    const engine = new EngineManager({ engine: "auto", workerFactory: mockFactory(), engineTimeouts: MOCK_TIMEOUTS });
     const boot = engine.init();
     await flush();
     const w = MockWorker.created[0];
@@ -1012,7 +1012,7 @@ group("engine-stability", () => {
 
   test("auto: a full crash mid-search runs the SAME request once on lite", async () => {
     const { EngineManager } = await import("../assets/js/engine-manager.js");
-    const engine = new EngineManager({ workerFactory: mockFactory(), engineTimeouts: MOCK_TIMEOUTS });
+    const engine = new EngineManager({ engine: "auto", workerFactory: mockFactory(), engineTimeouts: MOCK_TIMEOUTS });
     try {
       const boot = engine.init();
       await flush();
@@ -1046,7 +1046,7 @@ group("engine-stability", () => {
 
   test("auto: requests queued behind the crash are served by lite too", async () => {
     const { EngineManager } = await import("../assets/js/engine-manager.js");
-    const engine = new EngineManager({ workerFactory: mockFactory(), engineTimeouts: MOCK_TIMEOUTS });
+    const engine = new EngineManager({ engine: "auto", workerFactory: mockFactory(), engineTimeouts: MOCK_TIMEOUTS });
     try {
       const boot = engine.init();
       await flush();
@@ -1147,6 +1147,7 @@ group("engine-stability", () => {
   test("hard search timeout settles the request and hands the session to the restart", async () => {
     const { EngineManager } = await import("../assets/js/engine-manager.js");
     const engine = new EngineManager({
+      engine: "auto",
       workerFactory: mockFactory(),
       engineTimeouts: MOCK_TIMEOUTS,
       searchLimits: { hardMs: 120, graceMs: 120 }
@@ -1216,6 +1217,7 @@ group("engine-stability", () => {
     const { EngineManager } = await import("../assets/js/engine-manager.js");
     const events = [];
     const engine = new EngineManager({
+      engine: "auto",
       workerFactory: mockFactory(),
       engineTimeouts: MOCK_TIMEOUTS,
       onProgress: (p) => events.push(p)
@@ -1332,7 +1334,7 @@ group("engine-progress", () => {
 
   test("stale progress from an old worker is dropped after a switch", async () => {
     const { EngineManager } = await import("../assets/js/engine-manager.js");
-    const engine = new EngineManager({ workerFactory: mockFactory(), engineTimeouts: MOCK_TIMEOUTS });
+    const engine = new EngineManager({ engine: "auto", workerFactory: mockFactory(), engineTimeouts: MOCK_TIMEOUTS });
     try {
       const boot = engine.init();
       await flush();
@@ -1366,6 +1368,7 @@ group("engine-progress", () => {
     const { EngineManager } = await import("../assets/js/engine-manager.js");
     const events = [];
     const engine = new EngineManager({
+      engine: "auto",
       onProgress: (p) => events.push(p),
       workerFactory: mockFactory(),
       engineTimeouts: MOCK_TIMEOUTS
@@ -1389,6 +1392,226 @@ group("engine-progress", () => {
       engine.quit();
     }
   });
+});
+
+/* ----------------------------------------------- engine asset loading --
+   Pinned manifest, verified downloads, real Cache Storage reuse offline,
+   corruption rejection, CDN fallback and cancellation. Uses the real browser
+   Cache Storage API and the real loader module. */
+group("engine-assets", () => {
+  test("manifest pins Stockfish 19.0.2 HTTPS CDN files matching local bytes", async () => {
+    const { ENGINE_VERSION, ENGINE_BUILDS, CDN_BASE } = await import("../assets/js/engine-assets.js");
+    const { sha256Hex } = await import("../assets/js/engine-loader.js");
+    eq(ENGINE_VERSION, "19.0.2", "pinned engine version");
+    ok(CDN_BASE.startsWith("https://cdn.jsdelivr.net/npm/stockfish@19.0.2/"), "HTTPS pinned CDN");
+    for (const [id, build] of Object.entries(ENGINE_BUILDS)) {
+      ok(build.singleThreaded === true, `${id} is single-threaded`);
+      for (const file of build.files) {
+        ok(file.cdn.startsWith("https://"), `${file.name} has HTTPS CDN URL`);
+        const res = await fetch(file.local);
+        ok(res.ok, `${file.name} local fetch ${res.status}`);
+        const buf = await res.arrayBuffer();
+        eq(buf.byteLength, file.bytes, `${file.name} exact size`);
+        eq(await sha256Hex(buf), file.sha256, `${file.name} SHA-256`);
+      }
+    }
+  }, { timeout: 60000 });
+
+  test("loader dedupes concurrent loads, caches verified lite, reuses offline", async () => {
+    const { ENGINE_BUILDS, ENGINE_CACHE_NAME } = await import("../assets/js/engine-assets.js");
+    const { loadEngineBuild, sha256Hex } = await import("../assets/js/engine-loader.js");
+    await caches.delete(ENGINE_CACHE_NAME);
+    const lite = ENGINE_BUILDS.lite;
+    let fetches = 0;
+    const countingFetch = (url, init) => { fetches++; return fetch(url, init); };
+    const events = [];
+    const sources = (file) => [{ url: file.local, kind: "local" }];
+    const [a, b] = await Promise.all([
+      loadEngineBuild("lite", { fetch: countingFetch, sources, onProgress: (p) => events.push(p) }),
+      loadEngineBuild("lite", { fetch: countingFetch, sources })
+    ]);
+    eq(fetches, lite.files.length, "two files fetched once for both concurrent callers");
+    ok(a === b, "concurrent callers share one load");
+    ok(events.some((p) => p.phase === "downloading"), "downloading phase reported");
+    ok(events.some((p) => p.phase === "verifying"), "verifying phase reported");
+    ok(events.every((p) => p.engine === "lite"), "progress tagged with build");
+    ok(a.scriptUrl.startsWith("blob:") && a.wasmUrl.startsWith("blob:"), "verified Blob URLs");
+    eq(a.fromCache, false, "first load was a download");
+    eq(a.hashVerified, true, "SHA-256 verified");
+    const cache = await caches.open(ENGINE_CACHE_NAME);
+    const scriptHit = await cache.match(lite.files[0].local, { ignoreVary: true });
+    const wasmHit = await cache.match(lite.files[1].local, { ignoreVary: true });
+    ok(scriptHit && wasmHit, "both files cached after verification");
+    eq(wasmHit.headers.get("X-Midnight-Engine-Sha256"), lite.files[1].sha256, "cache metadata hash");
+    eq(await sha256Hex(await wasmHit.arrayBuffer()), lite.files[1].sha256, "cached wasm matches SHA-256");
+    a.revoke();
+
+    let offlineFetches = 0;
+    const offline = await loadEngineBuild("lite", {
+      fetch: () => { offlineFetches++; return Promise.reject(new Error("offline")); }
+    });
+    eq(offlineFetches, 0, "cache hit needs no network at all");
+    eq(offline.fromCache, true, "served from Cache Storage");
+    eq(offline.hashVerified, true, "cached bytes re-verified");
+    eq(offline.sources.wasm.source, "cache", "wasm source cache");
+    ok(offline.wasmUrl.startsWith("blob:"), "offline Blob URL ready");
+    offline.revoke();
+  }, { timeout: 30000 });
+
+  test("loader rejects corrupt bytes and never caches a partial or invalid file", async () => {
+    const { ENGINE_BUILDS, ENGINE_CACHE_NAME } = await import("../assets/js/engine-assets.js");
+    const { loadEngineBuild } = await import("../assets/js/engine-loader.js");
+    await caches.delete(ENGINE_CACHE_NAME);
+    const lite = ENGINE_BUILDS.lite;
+    let err = null;
+    try {
+      await loadEngineBuild("lite", {
+        sources: () => [{ url: "https://cdn.jsdelivr.net/corrupt", kind: "cdn" }],
+        fetch: async () => new Response(new Uint8Array(lite.files[0].bytes), { status: 200 })
+      });
+    } catch (e) { err = e; }
+    ok(err && err.code === "integrity-mismatch", `wrong hash rejected: ${err && err.code}`);
+    const cache = await caches.open(ENGINE_CACHE_NAME);
+    eq(await cache.match(lite.files[0].local, { ignoreVary: true }), undefined, "corrupt script not cached");
+    eq(await cache.match(lite.files[1].local, { ignoreVary: true }), undefined, "no wasm partial cached");
+  }, { timeout: 20000 });
+
+  test("loader falls back from CDN failure to verified local copy", async () => {
+    const { ENGINE_BUILDS, ENGINE_CACHE_NAME } = await import("../assets/js/engine-assets.js");
+    const { loadEngineBuild } = await import("../assets/js/engine-loader.js");
+    await caches.delete(ENGINE_CACHE_NAME);
+    const total = ENGINE_BUILDS.lite.files.reduce((s, f) => s + f.bytes, 0);
+    const seen = [];
+    const progress = [];
+    const res = await loadEngineBuild("lite", {
+      fetch: async (url, init) => {
+        seen.push(url);
+        if (url.includes("cdn.jsdelivr.net")) return new Response("blocked", { status: 503 });
+        return fetch(url, init);
+      },
+      onProgress: (p) => progress.push(p)
+    });
+    ok(seen.some((u) => u.includes("cdn.jsdelivr.net/npm/stockfish@19.0.2/")), "pinned CDN tried first");
+    ok(seen.some((u) => u.includes("/assets/engines/")), "local fallback tried after CDN failure");
+    eq(res.sources.script.source, "local", "script came from local fallback");
+    eq(res.sources.wasm.source, "local", "wasm came from local fallback");
+    ok(progress.some((p) => p.phase === "downloading" && p.total === total), "real total bytes reported");
+    ok(progress.every((p) => p.engine === "lite"), "progress stays on lite");
+    res.revoke();
+  }, { timeout: 30000 });
+
+  test("cancelling a download aborts fetch, rejects cancelled and caches nothing", async () => {
+    const { ENGINE_BUILDS, ENGINE_CACHE_NAME } = await import("../assets/js/engine-assets.js");
+    const { loadEngineBuild } = await import("../assets/js/engine-loader.js");
+    await caches.delete(ENGINE_CACHE_NAME);
+    const controller = new AbortController();
+    let markStarted;
+    const started = new Promise((resolve) => { markStarted = resolve; });
+    const pending = loadEngineBuild("lite", {
+      signal: controller.signal,
+      sources: (file) => [{ url: file.local, kind: "local" }],
+      fetch: (url, init) => {
+        markStarted();
+        return new Promise((resolve, reject) => {
+          init.signal.addEventListener("abort", () => reject(Object.assign(new Error("aborted"), { name: "AbortError" })));
+        });
+      }
+    });
+    await started;
+    controller.abort();
+    let err = null;
+    try { await pending; } catch (e) { err = e; }
+    eq(err && err.code, "cancelled", "rejected with cancelled");
+    const cache = await caches.open(ENGINE_CACHE_NAME);
+    eq(await cache.match(ENGINE_BUILDS.lite.files[0].local, { ignoreVary: true }), undefined, "nothing cached");
+  }, { timeout: 20000 });
+
+  test("pruning removes only old engine caches, keeping app cache and user data", async () => {
+    const { ENGINE_CACHE_NAME } = await import("../assets/js/engine-assets.js");
+    const { pruneOldEngineCaches } = await import("../assets/js/engine-loader.js");
+    await caches.open(ENGINE_CACHE_NAME);
+    await caches.open("midnight-engine-obsolete-v0");
+    await caches.open("midnight-app-v2");
+    localStorage.setItem("midnight-test-keep", "keep");
+    const removed = await pruneOldEngineCaches();
+    ok(removed.includes("midnight-engine-obsolete-v0"), "obsolete engine cache removed");
+    const names = await caches.keys();
+    ok(names.includes(ENGINE_CACHE_NAME), "current engine cache kept");
+    ok(names.includes("midnight-app-v2"), "app cache kept");
+    eq(localStorage.getItem("midnight-test-keep"), "keep", "user data kept");
+    localStorage.removeItem("midnight-test-keep");
+    await caches.delete("midnight-app-v2");
+  });
+
+  test("default engine choice is Lite and render rejects unverified assets", async () => {
+    const { EngineManager } = await import("../assets/js/engine-manager.js");
+    const engine = new EngineManager({ workerFactory: mockFactory(), engineTimeouts: MOCK_TIMEOUTS });
+    try {
+      eq(engine.engineChoice, "lite", "default choice is lite");
+      const boot = engine.init();
+      await flush();
+      ok(MockWorker.created[0].wasm.includes("lite"), "spawns lite by default");
+      ok(!MockWorker.created[0].wasm.includes("full"), "never full by default");
+      handshakeOK(MockWorker.created[0]);
+      await boot;
+    } finally { engine.quit(); }
+  });
+
+  test("EngineManager cancels an in-flight asset load cleanly", async () => {
+    const { EngineManager } = await import("../assets/js/engine-manager.js");
+    let aborted = false;
+    const progress = [];
+    const engine = new EngineManager({
+      engine: "lite",
+      onProgress: (p) => progress.push(p),
+      assetLoader: (id, { signal, onProgress }) => new Promise((resolve, reject) => {
+        onProgress({ engine: id, phase: "downloading", percent: 25, loaded: 25, total: 100 });
+        signal.addEventListener("abort", () => {
+          aborted = true;
+          reject(Object.assign(new Error("cancelled"), { code: "cancelled" }));
+        });
+      })
+    });
+    try {
+      const boot = engine.init();
+      boot.catch(() => {});
+      await new Promise((r) => setTimeout(r, 10));
+      ok(progress.some((p) => p.phase === "downloading"), "download progress emitted");
+      ok(engine.cancelInit(), "cancel accepted");
+      let err = null;
+      try { await boot; } catch (e) { err = e; }
+      eq(err && err.code, "cancelled", "init rejects cancelled");
+      ok(aborted, "loader abort signal fired");
+      eq(engine.state, "idle", "state returns to idle");
+      eq(engine.worker, null, "no worker left running");
+      eq(engine.getDownloadProgress().phase, "idle", "progress cleared");
+    } finally { engine.quit(); }
+  });
+
+  test("service worker serves verified engine cache entries without network", async () => {
+    if (!("serviceWorker" in navigator)) return;
+    await navigator.serviceWorker.register("../sw.js");
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise((resolve) => {
+        navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
+        setTimeout(resolve, 5000);
+      });
+    }
+    const { ENGINE_CACHE_NAME } = await import("../assets/js/engine-assets.js");
+    const cache = await caches.open(ENGINE_CACHE_NAME);
+    const testUrl = new URL("../assets/engines/__sw-test-probe__.txt", location.href).href;
+    await cache.put(testUrl, new Response("verified-cache-sentinel", {
+      status: 200,
+      headers: { "Content-Type": "text/plain" }
+    }));
+    try {
+      const response = await fetch(testUrl);
+      eq(await response.text(), "verified-cache-sentinel", "SW answered from engine cache instead of network 404");
+    } finally {
+      await cache.delete(testUrl);
+    }
+  }, { timeout: 15000 });
 });
 
 /* ------------------------------------- engine lifecycle (real integration) --

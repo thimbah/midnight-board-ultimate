@@ -11,34 +11,31 @@
  *
  * All scores crossing this boundary are White's point of view. */
 
+import { ENGINE_BUILDS } from "./engine-assets.js";
+import { loadEngineBuild } from "./engine-loader.js";
+import { SEARCH_DEFAULTS } from "./search-settings.js";
+
 const WORKER_PATH = new URL("../workers/stockfish-worker.js", import.meta.url);
 
-/* Engine registry. Both builds ship inside the repository and are resolved
-   against this module's own URL, so the app works from a GitHub Pages
-   subpath (/repo-name/) without any absolute path or CDN. Both are official
-   single-threaded builds of the same release (Stockfish 19, stockfish.js
-   19.0.2) — full carries the embedded NNUE net (~95 MB wasm), lite (~1.8 MB)
-   has a hand-crafted evaluation only. No external NNUE files exist for
-   either: the nets are embedded in the .wasm at build time. */
-const ENGINES = {
-  full: {
-    id: "full",
-    label: "Stockfish 19 Full (NNUE)",
-    script: new URL("../engines/stockfish-full/stockfish-19-full-single.js", import.meta.url).href,
-    wasm: new URL("../engines/stockfish-full/stockfish-19-full-single.wasm", import.meta.url).href,
-    /* First load of the 95 MB wasm can be slow on modest connections. */
-    startTimeout: 180000
-  },
-  lite: {
-    id: "lite",
-    label: "Stockfish 19 Lite",
-    script: new URL("../engines/stockfish-lite/stockfish-19-lite-single.js", import.meta.url).href,
-    wasm: new URL("../engines/stockfish-lite/stockfish-19-lite-single.wasm", import.meta.url).href,
-    startTimeout: 20000
-  }
-};
-
-import { SEARCH_DEFAULTS } from "./search-settings.js";
+/* Engine registry derived from the pinned manifest (engine-assets.js).
+   Both are official single-threaded Stockfish 19 builds (stockfish.js 19.0.2).
+   Lite (~1.8 MB) is the default; Full (~95 MB, embedded NNUE net) is opt-in.
+   Production loads the verified CDN/local assets through engine-loader.js;
+   the local paths below remain the canonical keys for the deterministic mock
+   worker tests and for the worker's own legacy fallback. */
+const ENGINES = Object.fromEntries(
+  Object.values(ENGINE_BUILDS).map((build) => {
+    const script = build.files.find((file) => file.role === "script");
+    const wasm = build.files.find((file) => file.role === "wasm");
+    return [build.id, {
+      id: build.id,
+      label: build.label,
+      script: script.local,
+      wasm: wasm.local,
+      startTimeout: build.startTimeout
+    }];
+  })
+);
 
 const START_TIMEOUT = 20000;
 const HARD_SEARCH_MS = 120000;
@@ -50,7 +47,7 @@ const PROGRESS_CHECK_MS = 2000;
 const MAX_RESTARTS = 3;
 
 export class EngineManager {
-  constructor({ onStatus = () => {}, onInfo = null, onProgress = null, startTimeout = START_TIMEOUT, engine = "auto", engineTimeouts = null, workerFactory = null, searchLimits = null } = {}) {
+  constructor({ onStatus = () => {}, onInfo = null, onProgress = null, startTimeout = START_TIMEOUT, engine = "lite", engineTimeouts = null, workerFactory = null, assetLoader = undefined, searchLimits = null } = {}) {
     this.onStatus = onStatus;
     this.onProgress = onProgress || null;
     /* Test hook: overrides the per-engine startup timeouts (ENGINES specs).
@@ -62,6 +59,12 @@ export class EngineManager {
     /* Test hook: replaces `new Worker(...)` so the deterministic tests can
        drive the lifecycle without downloading Stockfish. Null in the app. */
     this.workerFactory = workerFactory || null;
+    /* Verified, cache-first asset loader (engine-loader.js). Mock-worker unit
+       tests use canonical repository URLs and skip download/cache work. */
+    this.assetLoader = assetLoader === undefined ? (this.workerFactory ? null : loadEngineBuild) : assetLoader;
+    this._loadAbort = null;
+    this._loadedAssets = null;
+    this._spawnToken = 0;
     this.infoListeners = new Set();
     if (onInfo) this.infoListeners.add(onInfo);
     this.startTimeout = startTimeout;
@@ -173,8 +176,8 @@ export class EngineManager {
     }
   }
 
-  _spawn(engineId) {
-    const spec = ENGINES[engineId] || ENGINES.full;
+  _spawn(engineId, { script, wasm, viaLoader = false } = {}) {
+    const spec = ENGINES[engineId] || ENGINES.lite;
     if (!EngineManager.wasmSupported()) {
       throw Object.assign(new Error("webassembly-unsupported"), { code: "webassembly-unsupported" });
     }
@@ -191,12 +194,16 @@ export class EngineManager {
        the state of the one that replaced it. */
     const sess = ++this.session;
     this.progressSupported = false;
-    /* The engine resolves its .wasm from the worker's location hash (both
-       builds ship this mechanism); the file lives in assets/engines/, next to
-       nothing that depends on where the site is deployed. */
+    const scriptUrl = script || spec.script;
+    const wasmUrl = wasm || spec.wasm;
+    /* Worker hash: "<wasm>,<script>". Stockfish reads the first segment as its
+       .wasm URL; the worker entry reads the second segment as the loader
+       script. Through the verified loader both are Blob URLs of the exact
+       bytes that passed size + SHA-256 checks. */
+    const workerUrl = `${WORKER_PATH.href}#${encodeURIComponent(wasmUrl)},${encodeURIComponent(scriptUrl)}`;
     const worker = this.workerFactory
-      ? this.workerFactory(`${WORKER_PATH.href}#${encodeURIComponent(spec.wasm)}`)
-      : new Worker(`${WORKER_PATH.href}#${encodeURIComponent(spec.wasm)}`);
+      ? this.workerFactory(workerUrl)
+      : new Worker(workerUrl);
     worker.onmessage = (ev) => {
       if (sess !== this.session) return; /* stale worker: ignore */
       this._onMessage(ev.data, sess);
@@ -210,14 +217,10 @@ export class EngineManager {
       this._onError("worker message error");
     };
     this.worker = worker;
-    /* Download progress: the Stockfish 19 builds accept a MessagePort sent as
-       { progressPort } and post real download progress objects onto it —
-       { percent, loaded, total, speedText, etaText } — while the .wasm
-       streams in. The port is a separate channel, so progress objects never
-       reach the UCI text parser. The port must be handed over as early as
-       possible: messages posted to a worker queue until its script has run,
-       and the builds start fetching the .wasm during importScripts. */
-    if (typeof MessageChannel === "function") {
+    /* The verified loader already reported real download progress; the
+       Stockfish progress port is only used by the direct/mock path (no
+       network fetch inside the worker once assets are verified Blobs). */
+    if (!viaLoader && typeof MessageChannel === "function") {
       try {
         const channel = new MessageChannel();
         channel.port1.onmessage = (ev) => {
@@ -231,9 +234,11 @@ export class EngineManager {
         this._closeProgressPort(); /* progress is optional; UCI is not */
       }
     }
-    /* No event may have arrived yet: report an honest, indeterminate
-       "downloading" phase the UI can show until real numbers arrive. */
-    this._emitProgress({ engine: spec.id, phase: "downloading", percent: null, loaded: null, total: null, speedText: null, etaText: null });
+    if (!viaLoader) {
+      /* No event may have arrived yet: report an honest, indeterminate
+         "downloading" phase the UI can show until real numbers arrive. */
+      this._emitProgress({ engine: spec.id, phase: "downloading", percent: null, loaded: null, total: null, speedText: null, etaText: null });
+    }
     return worker;
   }
 
@@ -300,6 +305,13 @@ export class EngineManager {
     const resolve = this.readyResolve;
     this.readyResolve = null;
     this.readyReject = null;
+    /* The worker has fetched and instantiated the verified script + wasm:
+       release the Blob URLs so a 95 MB Full build is not held twice in memory. */
+    this._abortLoad();
+    if (this._loadedAssets) {
+      try { this._loadedAssets.revoke(); } catch (err) { /* ignore */ }
+      this._loadedAssets = null;
+    }
     /* The restart budget is NOT reset here: a build that boots and then
        crashes again is exactly the loop the budget has to stop. It is reset by
        a completed search or by a user-initiated start. */
@@ -341,26 +353,116 @@ export class EngineManager {
      handshake. Called once per attempt: the first spawn and, in auto mode,
      again from _failInit when full could not start. */
   _beginEngine() {
-    const op = this._initOp;
     /* A fresh attempt is always a loading attempt: the recovering detail set
        by a full→lite fallback is replaced the moment lite actually starts. */
     this._setState("loading");
     const spawnId = this._nextEngineId();
     const spec = ENGINES[spawnId];
-    /* The timeout must fit the download: the full build is ~95 MB on first
-       load, the lite build is ~2 MB. engineTimeouts exists for the tests. */
+    /* The timeout covers download + verification + initialization: Lite is
+       ~1.8 MB, Full is ~95 MB on first download. engineTimeouts exists for
+       the deterministic tests. */
     const timeout = (this.engineTimeouts && this.engineTimeouts[spawnId]) || spec.startTimeout || this.startTimeout;
     clearTimeout(this._initTimer);
     this._initTimer = setTimeout(() => {
       this._failInit("startup-timeout");
     }, timeout);
     this.handshake = "uci";
-    try {
-      this._spawn(spawnId);
-    } catch (err) {
-      this._failInit(String(err && err.message ? err.message : err));
+    const token = ++this._spawnToken;
+    this._abortLoad();
+
+    /* Mock-worker tests (and callers that pass assetLoader: null) spawn
+       directly from canonical URLs without touching the network or cache. */
+    if (!this.assetLoader) {
+      try {
+        this._spawn(spawnId);
+      } catch (err) {
+        this._failInit(String(err && err.message ? err.message : err));
+        return;
+      }
+      this._startUci();
       return;
     }
+
+    const abort = new AbortController();
+    this._loadAbort = abort;
+    /* Show the loading state immediately, before the first byte arrives. */
+    this._emitProgress({
+      engine: spawnId,
+      phase: "downloading",
+      percent: null,
+      loaded: null,
+      total: null,
+      speedText: null,
+      etaText: null
+    });
+
+    Promise.resolve()
+      .then(() => this.assetLoader(spawnId, {
+        signal: abort.signal,
+        onProgress: (p) => {
+          if (token !== this._spawnToken || !this._initOp || this._initOp.settled) return;
+          const valid = p && typeof p === "object";
+          this._emitProgress({
+            engine: spawnId,
+            phase: valid && typeof p.phase === "string" ? p.phase : "downloading",
+            percent: valid && typeof p.percent === "number" && isFinite(p.percent)
+              ? Math.max(0, Math.min(100, p.percent))
+              : null,
+            loaded: valid && typeof p.loaded === "number" ? p.loaded : null,
+            total: valid && typeof p.total === "number" ? p.total : null,
+            speedText: valid && typeof p.speedText === "string" ? p.speedText : null,
+            etaText: valid && typeof p.etaText === "string" ? p.etaText : null,
+            fromCache: !!(valid && p.fromCache)
+          });
+        }
+      }))
+      .then((assets) => {
+        if (token !== this._spawnToken || !this._initOp || this._initOp.settled) {
+          try { if (assets && assets.revoke) assets.revoke(); } catch (err) { /* ignore */ }
+          return;
+        }
+        this._loadAbort = null;
+        if (this._loadedAssets) {
+          try { this._loadedAssets.revoke(); } catch (err) { /* ignore */ }
+        }
+        this._loadedAssets = assets || null;
+        try {
+          this._spawn(spawnId, {
+            script: assets && assets.scriptUrl,
+            wasm: assets && assets.wasmUrl,
+            viaLoader: true
+          });
+        } catch (err) {
+          try { if (assets && assets.revoke) assets.revoke(); } catch (e) { /* ignore */ }
+          this._loadedAssets = null;
+          this._failInit(String(err && err.message ? err.message : err));
+          return;
+        }
+        this._emitProgress({
+          engine: spawnId,
+          phase: "initializing",
+          percent: 100,
+          loaded: null,
+          total: null,
+          speedText: null,
+          etaText: null,
+          fromCache: !!(assets && assets.fromCache)
+        });
+        this._startUci();
+      })
+      .catch((err) => {
+        if (token !== this._spawnToken || !this._initOp || this._initOp.settled) return;
+        this._loadAbort = null;
+        if (err && (err.code === "cancelled" || err.name === "AbortError")) {
+          this._failInit("cancelled");
+          return;
+        }
+        const reason = err && err.code ? err.code : String(err && err.message ? err.message : err);
+        this._failInit(reason);
+      });
+  }
+
+  _startUci() {
     /* Capability probe defined by the shipped Stockfish builds: the engine
        answers on the UCI channel with "info WillOutputEngineDownloadProgress"
        when it supports download-progress reporting. Harmless for builds that
@@ -369,9 +471,18 @@ export class EngineManager {
     this._send("uci");
   }
 
+  _abortLoad() {
+    if (!this._loadAbort) return;
+    const abort = this._loadAbort;
+    this._loadAbort = null;
+    try { abort.abort(); } catch (err) { /* ignore */ }
+  }
+
   _failInit(reason) {
     clearTimeout(this._initTimer);
     this._initTimer = null;
+    this._abortLoad();
+    this._spawnToken++;
     const op = this._initOp;
     /* Auto mode falls back to lite when full could not start (missing file,
        wasm failure, timeout, out-of-memory). The SAME init operation and the
@@ -788,6 +899,8 @@ export class EngineManager {
      late messages from the old worker are dropped. */
   _teardownWorker(reason = "cancelled", { keepQueue = false } = {}) {
     this.session++; /* any message from the old worker is now stale */
+    this._spawnToken++;
+    this._abortLoad();
     this._cancelActive(reason);
     if (!keepQueue) {
       const queued = this.queue.splice(0);
@@ -804,8 +917,45 @@ export class EngineManager {
       try { this.worker.terminate(); } catch (err) { /* ignore */ }
       this.worker = null;
     }
+    if (this._loadedAssets) {
+      try { this._loadedAssets.revoke(); } catch (err) { /* ignore */ }
+      this._loadedAssets = null;
+    }
     this.activeEngineId = null;
     this.handshake = "idle";
+  }
+
+  /* Cancels an in-flight download/initialization cleanly. Verified files
+     already written to Cache Storage stay there for the next attempt; partial
+     or corrupt bytes are never cached. The waiting init/search promises reject
+     with code "cancelled", which app.js suppresses instead of showing an error. */
+  cancelInit() {
+    const hadWork = !!this._initOp || !!this._loadAbort || !!this.worker;
+    if (!hadWork) return false;
+    this._spawnToken++;
+    this._abortLoad();
+    clearTimeout(this._initTimer);
+    this._initTimer = null;
+    this._initOp = null;
+    this.ready = null;
+    const reject = this.readyReject;
+    this.readyResolve = null;
+    this.readyReject = null;
+    if (reject) reject(Object.assign(new Error("Engine download cancelled"), { code: "cancelled" }));
+    this._teardownWorker("cancelled");
+    this.restarts = 0;
+    this._setState("idle");
+    this._lastProgress = null;
+    this._emitProgress({
+      engine: this._nextEngineId(),
+      phase: "idle",
+      percent: null,
+      loaded: null,
+      total: null,
+      speedText: null,
+      etaText: null
+    });
+    return true;
   }
 
   /* Switch between the full and lite builds (or "auto") without reloading the

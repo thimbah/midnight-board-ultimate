@@ -228,7 +228,17 @@ export function createPgnView({ engine, getSettings, ensureEngine }) {
         if (typeof ensureEngine === "function") await ensureEngine();
         else await engine.init();
       } catch (err) {
-        message(t("engine.failedHint"), "error");
+        const code = err && err.code;
+        if (code === "cancelled" || code === "engine-switched") {
+          message("");
+          setBadge(t("analysis.stopped"));
+          setControls("idle");
+          return;
+        }
+        let text = t("engine.failedHint");
+        if (code === "integrity-mismatch") text = t("engine.integrityFailed");
+        else if (code === "download-failed" || code === "timeout") text = t("engine.downloadFailed");
+        message(text, "error");
         setBadge(t("engine.error"), "error");
         setControls("idle");
         return;

@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased — Verified on-demand Stockfish loading
+
+- **Lite is the default engine.** The app and `EngineManager` now start with
+  the single-threaded Stockfish 19 Lite build (~1.8 MB). Full (~95 MB) is
+  opt-in in Settings and is never downloaded automatically; stored legacy
+  `"auto"` choices migrate to lite.
+- **Verified CDN + Cache Storage loader.** New `engine-assets.js` and
+  `engine-loader.js`: pinned `stockfish@19.0.2` files with exact byte sizes
+  and SHA-256 digests, jsDelivr HTTPS CDN first with same-origin fallback,
+  streaming progress with speed/ETA, size and hash rejection of corrupt
+  responses, cache writes only after full verification, cache-first reuse that
+  works offline, deduplicated concurrent loads, `AbortSignal` cancellation,
+  and pruning of obsolete `midnight-engine-*` caches without touching the app
+  cache, localStorage or saved positions.
+- **Worker and service worker hardening.** Verified bytes reach the Web Worker
+  as Blob URLs (worker hash carries wasm + script URLs), so the worker never
+  fetches an unverified copy; Blob URLs are revoked after `readyok` to free
+  memory. `sw.js` serves verified engine cache entries cache-first, never
+  caches raw engine network responses, and caches same-origin app files
+  network-first for offline reload.
+- **Download progress and cancel.** Progress shows downloading, SHA-256
+  verification, cache-hit, and initialization phases with a real progress
+  fill; `#engineProgressCancel` is wired to `EngineManager.cancelInit()` and
+  returns to idle without an error banner. Network/download and integrity
+  failures show distinct bilingual messages.
+
 ## 2.1.2 — Final verification & polish
 
 ### Engine lifecycle: release lock

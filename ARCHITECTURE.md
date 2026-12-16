@@ -24,6 +24,8 @@ enables the optional remote tablebase.
 | --- | --- |
 | `app.js` | shell, settings, routing, engine lifecycle |
 | `engine-manager.js` | worker ownership, UCI protocol, search queue |
+| `engine-assets.js` | pinned Stockfish 19.0.2 manifest: CDN/local URLs, exact sizes and SHA-256 digests |
+| `engine-loader.js` | cache-first verified loader: CDN download, size + SHA-256 check, Cache Storage, cancellation, dedupe |
 | `search-settings.js` | resolves and clamps depth, movetime, MultiPV and hash for every search |
 | `analysis-controller.js` | live analysis, editor, evaluation panel, shuffle |
 | `board-view.js` | board rendering, drag/drop, keyboard navigation |
@@ -44,13 +46,31 @@ enables the optional remote tablebase.
 ## Engine protocol
 
 `engine-manager.js` wraps `assets/workers/stockfish-worker.js`, which loads one
-of the single-threaded WASM builds in `assets/engines/` — the full NNUE build
-(~95 MB, embedded net) by default, or the lite build (~1.8 MB) when chosen or
-after full fails in auto mode. Which build runs is passed in the worker URL
-hash; engine scripts and wasm paths resolve against the module's own URL, so
-they work from a GitHub Pages subpath. Loading is lazy: only `ensureEngine()`
-(first analysis) or a restart boots a build. `setEngine()` records the choice
-and tears the current session down; it never starts a download by itself.
+of the single-threaded Stockfish 19 WASM builds. **Lite (~1.8 MB) is the
+default**; Full (embedded NNUE net, ~95 MB) is opt-in in Settings and is never
+fetched automatically. Loading is lazy: nothing engine-related is requested at
+boot or while browsing — only `ensureEngine()` (the first analysis request, or
+automatic analysis once enabled) starts a load, and only after the user
+explicitly clicks analyze for a position.
+
+`engine-assets.js` pins `stockfish@19.0.2` with exact byte sizes and SHA-256
+digests and HTTPS jsDelivr URLs plus same-origin fallbacks. `engine-loader.js`
+loads cache-first from the versioned Cache Storage cache
+(`midnight-engine-stockfish-19.0.2-v1`), re-verifying every cached hit. On a
+miss it tries the CDN, then the local copy, streaming bytes for real progress,
+rejecting size/hash mismatches, and writing to Cache Storage only after full
+verification (never partial or corrupt files; valid entries are never
+replaced). Concurrent loads are deduplicated; an AbortSignal cancels a load
+without caching partial data. Old `midnight-engine-*` caches are pruned
+without touching the app cache, localStorage or saved positions. Verified bytes
+are handed to the worker as Blob URLs (worker hash carries wasm + script URLs),
+so the worker never fetches an unverified copy; the Blob URLs are revoked once
+`readyok` arrives. `sw.js` serves verified engine cache entries cache-first
+without ever caching unverified network engine responses, and caches
+same-origin app files network-first for offline reload. `setEngine()` records
+the choice and tears the current session down; it never starts a download by
+itself. `cancelInit()` aborts an in-flight download/handshake and returns the
+engine to idle without an error banner.
 
 - Handshake is a state machine: `uci` → `uciok` → `Hash`/`Threads` options →
   `isready` → `readyok` → ready. Init is settled only by that final `readyok`.

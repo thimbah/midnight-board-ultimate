@@ -25,10 +25,14 @@ covered in [DEPLOYMENT-GUIDE.md](DEPLOYMENT-GUIDE.md).
   engine hash size; evaluation bar, best-move arrows and position breakdown.
   Depth, MultiPV and the time limit are set once in Settings › engine and the
   panel controls in Analysis and PGN follow that value.
-- The engine downloads only when an analysis starts. "Auto" picks the full NNUE
-  build and falls back to the 1.8 MB lite build when full cannot start or dies
-  mid-search, re-running the interrupted request once. A build that keeps
-  crashing ends in a clear error instead of a restart loop.
+- The engine downloads only when an analysis starts, never at boot or while
+  browsing. The default is the single-threaded Stockfish 19 Lite build
+  (~1.8 MB); the ~95 MB Full NNUE build is opt-in in Settings and never
+  downloaded automatically. Engine files are fetched from a pinned jsDelivr
+  CDN (`stockfish@19.0.2`) with a local fallback, checked for exact byte size
+  and SHA-256 before use, and kept in Cache Storage so later visits and
+  offline use start without downloading again. Downloads show real progress
+  and can be cancelled.
 - Detached variation viewer: previewing an engine line never edits the game,
   the undo stack or the PGN.
 - Position editor, drag-and-drop board, keyboard access, promotion picker.

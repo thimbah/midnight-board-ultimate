@@ -528,12 +528,11 @@
     <label class="switch-row">
       <span data-i18n="settings.engine">محرك التحليل</span>
       <select class="select" id="settingEngine" aria-describedby="engineInfo threadsNote">
-        <option value="auto" data-i18n="settings.engineAuto">تلقائي — يجرّب Full أولاً ثم Lite</option>
-        <option value="full" data-i18n="settings.engineFull">Full — أقوى تحليل · تنزيل نحو 95 ميغابايت</option>
         <option value="lite" data-i18n="settings.engineLite">Lite — أسرع تحميلاً · تنزيل نحو 2 ميغابايت</option>
+        <option value="full" data-i18n="settings.engineFull">Full — أقوى تحليل · تنزيل نحو 95 ميغابايت</option>
       </select>
     </label>
-    <p class="fine-print" id="engineInfo" data-i18n="settings.engineInfo.auto">تلقائي: يجرّب Full (نحو 95 ميغابايت)، وإن تعذّر تشغيله ينتقل تلقائياً إلى Lite (نحو 2 ميغابايت). لا يبدأ التنزيل قبل أول طلب تحليل.</p>
+    <p class="fine-print" id="engineInfo" data-i18n="settings.engineInfo.lite">Lite: نسخة أخف (نحو 2 ميغابايت) تبدأ بسرعة وتناسب الاتصالات الضعيفة والأجهزة الأقدم.</p>
     <p class="setting-hint" id="threadsNote" data-i18n="settings.threadsNote">المحرك يعمل بخيط واحد (Threads = 1) في نسخة المتصفح لضمان الاستقرار.</p>
     <label class="switch-row">
       <span data-i18n="settings.depth">عمق التحليل الافتراضي</span>

@@ -21,13 +21,17 @@ const DEFAULT_SETTINGS = {
   movetime: SEARCH_DEFAULTS.movetime,
   multipv: SEARCH_DEFAULTS.multipv,
   hash: SEARCH_DEFAULTS.hash,
-  /* Which build to run: "auto" (Full first · Lite fallback — it does not
-     measure CPU, RAM or network speed), or an explicit "full" / "lite".
-     Lazy: the engine downloads on the first analysis request, never at boot. */
-  engine: "auto"
+  /* Stockfish 19 Lite single-threaded (~1.8 MB) is the default. Full (~95 MB)
+     is opt-in and never downloaded unless the user explicitly picks it.
+     Lazy: the engine loads on the first analysis request, never at boot. */
+  engine: "lite"
 };
 
 const settings = { ...DEFAULT_SETTINGS, ...(read("settings", {}) || {}) };
+/* Older builds stored "auto" (Full first), which would download the 95 MB
+   build on first analysis. Migrate anything that is not an explicit "full"
+   to lite; the user can still opt into Full in the settings dialog. */
+if (settings.engine !== "full" && settings.engine !== "lite") settings.engine = "lite";
 
 /* A settings file written by an older build (or edited by hand) may hold a
    value the engine would reject: sanitise the search limits once, at load, so
@@ -111,8 +115,12 @@ function renderEngineProgress(p) {
     });
     return;
   }
-  if (!lastProgress || state === "error" || lastProgress.phase !== "downloading") {
+  const phase = lastProgress ? lastProgress.phase : null;
+  const visible = phase === "downloading" || phase === "verifying" || phase === "initializing" || phase === "cached";
+  if (!lastProgress || state === "error" || state === "idle" || !visible) {
     box.hidden = true;
+    const cancelBtn = $("#engineProgressCancel");
+    if (cancelBtn) cancelBtn.hidden = true;
     /* Hiding must also clear the numbers: the next session starts from its own
        first snapshot, so a stale "100%" can never flash in between. */
     const pctEl = $("#engineProgressPct");
@@ -122,22 +130,28 @@ function renderEngineProgress(p) {
     return;
   }
   const engineName = lastProgress.engine === "lite" ? "Lite" : "Full";
-  const done = typeof lastProgress.percent === "number" && lastProgress.percent >= 100;
-  const label = done
-    ? t("engine.progressInitializing", { engine: engineName })
-    : t("engine.progressDownloading", { engine: engineName });
+  let label;
+  if (phase === "verifying") label = t("engine.progressVerifying", { engine: engineName });
+  else if (phase === "cached") label = t("engine.progressCached", { engine: engineName });
+  else if (phase === "initializing" || (typeof lastProgress.percent === "number" && lastProgress.percent >= 100)) {
+    label = t("engine.progressInitializing", { engine: engineName });
+  } else {
+    label = t("engine.progressDownloading", { engine: engineName });
+  }
   const pct = typeof lastProgress.percent === "number"
     ? Math.round(lastProgress.percent) + "%"
     : "…";
+  const showCancel = phase === "downloading" || phase === "verifying" || phase === "initializing";
   showProgressBox(box, {
     label,
     indeterminate: typeof lastProgress.percent !== "number",
     pct,
-    meta: progressMetaText(lastProgress)
+    meta: progressMetaText(lastProgress),
+    showCancel
   });
 }
 
-function showProgressBox(box, { label, indeterminate, pct, meta }) {
+function showProgressBox(box, { label, indeterminate, pct, meta, showCancel = false }) {
   box.hidden = false;
   box.classList.toggle("is-indeterminate", !!indeterminate);
   const labelEl = $("#engineProgressLabel");
@@ -146,6 +160,13 @@ function showProgressBox(box, { label, indeterminate, pct, meta }) {
   if (labelEl) labelEl.textContent = label;
   if (pctEl) pctEl.textContent = pct;
   if (metaEl) metaEl.textContent = meta || "";
+  const cancelBtn = $("#engineProgressCancel");
+  if (cancelBtn) cancelBtn.hidden = !showCancel;
+  const fill = $("#engineProgressFill");
+  if (fill) {
+    fill.style.width = indeterminate ? "100%" : (typeof pct === "string" && pct.endsWith("%") ? pct : "0%");
+  }
+  box.setAttribute("aria-valuenow", typeof pct === "string" && pct.endsWith("%") ? String(parseInt(pct, 10) || 0) : "0");
 }
 
 function progressMetaText(p) {
@@ -196,13 +217,16 @@ function ensureEngine() {
     return mgr;
   }).catch((err) => {
     if (enginePromise === p) enginePromise = null;
-    if (gen === engineGeneration) {
+    const code = err && err.code;
+    if (gen === engineGeneration && code !== "cancelled" && code !== "engine-switched") {
       const banner = $("#engineBanner");
       if (banner) {
         banner.hidden = false;
-        banner.textContent = err && err.code === "webassembly-unsupported"
-          ? t("engine.wasmUnsupported")
-          : t("engine.failedHint");
+        let message = t("engine.failedHint");
+        if (code === "webassembly-unsupported") message = t("engine.wasmUnsupported");
+        else if (code === "integrity-mismatch") message = t("engine.integrityFailed");
+        else if (code === "download-failed" || code === "timeout") message = t("engine.downloadFailed");
+        banner.textContent = message;
       }
     }
     throw err;
@@ -211,10 +235,12 @@ function ensureEngine() {
   return p;
 }
 
-/* Engine selector (Full / Lite / Auto) in the settings panel. A change
-   terminates the running build and the next analysis boots the new one. */
+/* Engine selector (Lite default / Full optional) in the settings panel. A
+   change terminates the running build and the next analysis boots the new one;
+   choosing Full never starts its 95 MB download by itself. */
 function setEngineChoice(choice) {
-  settings.engine = choice;
+  const next = choice === "full" ? "full" : "lite";
+  settings.engine = next;
   saveSettings();
   /* Invalidate everything that belonged to the previous choice BEFORE the
      manager tears its session down: the old init promise (still loading, or
@@ -222,10 +248,32 @@ function setEngineChoice(choice) {
   engineGeneration += 1;
   enginePromise = null;
   hideEngineBanner();
-  engine.setEngine(choice);
+  engine.setEngine(next);
+  const info = $("#engineInfo");
+  if (info) {
+    info.dataset.i18n = `settings.engineInfo.${next}`;
+    info.textContent = t(info.dataset.i18n);
+  }
   updateEngineBadge();
   renderEngineProgress(null);
 }
+
+/* User-initiated cancel of an engine download/initialization. No error banner:
+   the engine simply returns to idle and any verified files already cached stay
+   available for the next attempt. */
+function cancelEngineLoad() {
+  const cancelled = typeof engine.cancelInit === "function" ? engine.cancelInit() : false;
+  if (!cancelled) return;
+  engineGeneration += 1;
+  enginePromise = null;
+  hideEngineBanner();
+  updateEngineBadge();
+  renderEngineProgress(null);
+  toast(t("engine.cancelled"));
+}
+
+const cancelProgressBtn = $("#engineProgressCancel");
+if (cancelProgressBtn) cancelProgressBtn.addEventListener("click", cancelEngineLoad);
 
 /* ── views ────────────────────────────────────────────── */
 
@@ -464,8 +512,15 @@ if (hashInput) {
 }
 
 const engineSelect = $("#settingEngine");
+const engineInfoEl = $("#engineInfo");
+function syncEngineInfo() {
+  if (!engineInfoEl) return;
+  engineInfoEl.dataset.i18n = `settings.engineInfo.${settings.engine}`;
+  engineInfoEl.textContent = t(engineInfoEl.dataset.i18n);
+}
 if (engineSelect) {
-  applySelectValue(engineSelect, settings.engine || "auto");
+  applySelectValue(engineSelect, settings.engine || "lite");
+  syncEngineInfo();
   engineSelect.addEventListener("change", () => {
     setEngineChoice(engineSelect.value);
     applySelectValue(engineSelect, settings.engine);
@@ -479,6 +534,8 @@ if (resetBtn) {
     saveSettings();
     applySettings();
     syncSettingsUI();
+    if (engine.engineChoice !== settings.engine) setEngineChoice(settings.engine);
+    syncEngineInfo();
     if (typeof analysis.settingsChanged === "function") analysis.settingsChanged();
     toast(t("settings.resetDone"));
   });
