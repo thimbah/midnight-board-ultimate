@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>دليل الاستخدام — Midnight Board</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <style>
+    .guide { max-width: 900px; margin: 0 auto; padding: 28px 18px 60px; line-height: 1.85; }
+    .guide__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .guide__brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: var(--gold-strong); font-size: 15px; }
+    .guide__brand svg { width: 26px; height: 26px; }
+    .guide__back { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none; font-size: 13.5px; font-weight: 600; }
+    .guide__back:hover { background: var(--surface-strong); border-color: var(--gold-dim); }
+    .guide h1 { font-family: var(--serif); font-size: clamp(26px, 4.5vw, 36px); margin: 10px 0 6px; color: var(--gold-strong); line-height: 1.3; }
+    .guide__lead { color: var(--text-soft); font-size: 15.5px; margin: 0 0 22px; }
+    .guide__toc { background: var(--bg-elev); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 26px; }
+    .guide__toc h2 { margin: 0 0 8px; font-size: 14px; color: var(--gold); letter-spacing: .02em; }
+    .guide__toc ol { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; }
+    .guide__toc a { color: var(--text-soft); text-decoration: none; font-size: 14px; }
+    .guide__toc a:hover { color: var(--gold-strong); text-decoration: underline; }
+    .guide section { background: var(--bg-elev); border: 1px solid var(--line-soft); border-radius: var(--radius-lg); padding: 20px 22px; margin-bottom: 18px; }
+    .guide h2 { font-family: var(--serif); font-size: 21px; color: var(--gold-strong); margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+    .guide h2 .num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--gold-wash); border: 1px solid var(--line); color: var(--gold); font-size: 13px; font-family: var(--sans); flex: none; }
+    .guide h3 { font-size: 15.5px; color: var(--text); margin: 16px 0 6px; }
+    .guide p, .guide li { color: var(--text-soft); font-size: 14.5px; }
+    .guide ul, .guide ol { padding-inline-start: 22px; margin: 8px 0; display: grid; gap: 5px; }
+    .guide li strong, .guide p strong { color: var(--text); }
+    .guide kbd { font-family: var(--mono); font-size: 12.5px; padding: 2px 7px; border-radius: 6px; background: var(--surface-strong); border: 1px solid var(--line-soft); color: var(--text); direction: ltr; display: inline-block; }
+    .guide .tip { margin-top: 12px; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--gold-wash); color: var(--text); font-size: 14px; }
+    .guide .tip b { color: var(--gold-strong); }
+    .guide table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+    .guide th, .guide td { text-align: start; padding: 8px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+    .guide th { color: var(--gold); font-weight: 600; font-size: 13px; }
+    .guide td { color: var(--text-soft); }
+    .guide footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 26px; }
+    .guide footer a { color: var(--gold); }
+    @media (max-width: 560px) {
+      .guide { padding: 18px 12px 44px; }
+      .guide section { padding: 16px 14px; border-radius: var(--radius); }
+      .guide h2 { font-size: 18.5px; }
+      .guide table, .guide thead, .guide tbody, .guide th, .guide td, .guide tr { display: block; }
+      .guide thead { display: none; }
+      .guide td { border: 0; padding: 4px 0; }
+      .guide tr { padding: 8px 0; border-bottom: 1px solid var(--line-soft); }
+      .guide td:first-child { color: var(--text); font-weight: 600; }
+    }
+  </style>
+</head>
+<body class="mb-app">
+<main class="guide">
+  <div class="guide__top">
+    <span class="guide__brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5 14.6 9l6.9.3-5.4 4.3 1.9 6.6L12 16.7 6 20.2l1.9-6.6L2.5 9.3 9.4 9z"/></svg>
+      Midnight Board
+    </span>
+    <a class="guide__back" href="./">← العودة إلى التطبيق</a>
+  </div>
+
+  <h1>دليل الاستخدام الكامل</h1>
+  <p class="guide__lead">كل ما تحتاجه لاستخدام منصة تحليل الشطرنج Midnight Board: من تحريك أول قطعة إلى تحليل مباراة كاملة وحل الألغاز واستكشاف الافتتاحيات. الموقع يعمل بالكامل داخل متصفحك دون تسجيل أو تثبيت.</p>
+
+  <nav class="guide__toc" aria-label="محتويات الدليل">
+    <h2>المحتويات</h2>
+    <ol>
+      <li><a href="#start">البدء السريع</a></li>
+      <li><a href="#interface">واجهة الموقع والأقسام الخمسة</a></li>
+      <li><a href="#analysis">لوحة التحليل</a></li>
+      <li><a href="#pgn">محلّل المباريات (PGN)</a></li>
+      <li><a href="#puzzles">تدرّب على الألغاز</a></li>
+      <li><a href="#openings">مستكشف الافتتاحيات</a></li>
+      <li><a href="#saved">الوضعيات المحفوظة</a></li>
+      <li><a href="#settings">الإعدادات والمحرك</a></li>
+      <li><a href="#tips">نصائح وحلّ المشكلات</a></li>
+      <li><a href="#privacy">الخصوصية والتراخيص</a></li>
+    </ol>
+  </nav>
+
+  <section id="start">
+    <h2><span class="num">1</span> البدء السريع</h2>
+    <p>افتح الموقع في أي متصفح حديث (كمبيوتر أو هاتف) وستجد الرقعة جاهزة للعب مباشرة. لا يلزم إنشاء حساب، ولا تُرسل أي بيانات إلى خادم.</p>
+    <ol>
+      <li>اختر القسم الذي تريده من الشريط العلوي: <strong>تحليل</strong>، <strong>مباريات</strong>، <strong>افتتاحيات</strong>، <strong>محفوظات</strong>، أو <strong>ألغاز</strong>.</li>
+      <li>حرّك القطع بالنقر على القطعة ثم المربع الهدف، أو بالسحب والإفلات.</li>
+      <li>في لوحة التحليل اضغط <strong>حلّل الوضعية</strong> لتشغيل محرك Stockfish.</li>
+      <li>عند أول تحليل يُنزَّل المحرك من الموقع (مرة واحدة فقط). بعد ذلك يُخزَّن في كاش المتصفح فلا تحتاج إلى تنزيله مرة أخرى.</li>
+    </ol>
+    <div class="tip"><b>ملاحظة:</b> يعمل الموقع عبر الرابط المنشور (HTTPS) أو عبر خادم محلي. فتح ملف <code>index.html</code> مباشرة من القرص (<code>file://</code>) يمنع تشغيل المحرك.</div>
+  </section>
+
+  <section id="interface">
+    <h2><span class="num">2</span> واجهة الموقع والأقسام الخمسة</h2>
+    <p>يحتوي الشريط العلوي على:</p>
+    <ul>
+      <li><strong>تبويبات الأقسام:</strong> تحليل · مباريات · افتتاحيات · محفوظات · ألغاز.</li>
+      <li><strong>مؤشّر المحرك:</strong> يبيّن حالة Stockfish (جاهز، يُحمَّل، يفكّر، أو خطأ) مع نوع البنية المستخدمة Full أو Lite.</li>
+      <li><strong>زر اللغة (AR/EN):</strong> يبدّل لغة الواجهة والاتجاه بين العربية والإنجليزية فورًا.</li>
+      <li><strong>زر السمة:</strong> يبدّل بين الوضع الليلي والفاتح.</li>
+      <li><strong>الإعدادات:</strong> يفتح نافذة خيارات المحرك والرقعة (تفصيلها في القسم 8).</li>
+    </ul>
+  </section>
+
+  <section id="analysis">
+    <h2><span class="num">3</span> لوحة التحليل</h2>
+    <h3>تحريك القطع وتعديل الوضعية</h3>
+    <ul>
+      <li><strong>النقر أو السحب:</strong> انقر القطعة ثم المربع الهدف، أو اسحبها مباشرة. تُعرض المربعات المتاحة باللون المميّز.</li>
+      <li><strong>أدوات الرقعة:</strong> قلب الرقعة، التراجع والإعادة، إعادة البدء، نسخ FEN، ومشاركة رابط الوضعية الحالية.</li>
+      <li><strong>محرّر الوضعية:</strong> اختر قطعة من لوحة القطع ثم ضعها على الرقعة أو احذفها، وحدّد الدور والأدوار (تبييت/أن باسان) ثم اضغط «طبّق» لتحميل وضعية مخصّصة. يمكنك أيضًا لصق FEN وتحميله مباشرة.</li>
+    </ul>
+    <h3>تشغيل المحرك وقراءة النتائج</h3>
+    <ul>
+      <li>اضبط <strong>العمق</strong> و<strong>عدد الخطوط</strong> ثم اضغط <strong>حلّل الوضعية</strong>. يمكن إيقاف البحث في أي لحظة بزر <strong>إيقاف</strong>.</li>
+      <li><strong>شريط التقييم</strong> بجانب الرقعة يوضّح تقدّم أحد الطرفين (الأبيض مقابل الأسود) ونتيجة المات إن وُجدت.</li>
+      <li><strong>الأسهم</strong> على الرقعة تشير إلى أفضل النقلات المقترحة، ويمكن تعطيلها من الإعدادات.</li>
+      <li><strong>قراءة المحرك:</strong> قائمة أفضل الخطوط مع التقييم وعدد النقلات المتوقعة. اضغط على أي خط لمعاينته على الرقعة، ثم استخدم «العودة إلى المباراة» للرجوع.</li>
+      <li><strong>تفصيل الوضعية:</strong> مؤشّرات تقريبية للمادة، والأمان، والنشاط، والبنية.</li>
+      <li><strong>الافتتاحية:</strong> اسم الافتتاحية ورمزها إن كانت الوضعية ضمن قاعدة الافتتاحيات.</li>
+      <li><strong>قاعدة نهايات اللعب:</strong> قسم اختياري عن بُعد يظهر فقط عند تفعيله من الإعدادات وعند وجود 7 قطع أو أقل.</li>
+      <li>يمكنك <strong>حفظ الوضعية</strong> في قسم المحفوظات بضغطة واحدة.</li>
+    </ul>
+  </section>
+
+  <section id="pgn">
+    <h2><span class="num">4</span> محلّل المباريات (PGN)</h2>
+    <p>حلّل مباراة كاملة أو جزءًا منها واستخرج الأخطاء واللحظات الحاسمة:</p>
+    <ol>
+      <li>الصق نص <strong>PGN</strong> في مربع الإدخال أو استورده من ملف، أو اضغط <strong>جرّب مباراة نموذجية</strong> لتجربة سريعة.</li>
+      <li>اختر عمق التحليل ثم اضغط <strong>تحليل المباراة</strong>. تظهر نسبة التقدّم أثناء العمل، ويمكن إيقافه ثم استئنافه.</li>
+      <li>بعد الانتهاء تُعرض <strong>الدقة</strong> لكل لاعب، و<strong>منحنى التقييم</strong>، وتصنيف كل نقلة (ممتازة، جيدة، عدم دقة، خطأ، خطأ فادح) مع أفضل بديل عن المحرك.</li>
+      <li>تنقّل بين النقلات بأزرار البداية/السابقة/التالية/النهاية أو بالنقر على أي نقلة في قائمة النقلات؛ ويمكن قلب الرقعة.</li>
+      <li>راجع <strong>اللحظات الحاسمة</strong> للانتقال سريعًا إلى أهم مواضع المباراة، وانسخ التحليل أو صدّره عند الحاجة.</li>
+    </ol>
+    <p>يدعم المستورد التعليقات وعلامات التقييم (NAGs) والتنويعات، وتُحفظ كما هي عند التصدير.</p>
+  </section>
+
+  <section id="puzzles">
+    <h2><span class="num">5</span> تدرّب على الألغاز</h2>
+    <p>يحتوي القسم على آلاف الألغاز المأخوذة من قاعدة Lichess، مع لغز يومي موحّد ولغز عشوائي.</p>
+    <ul>
+      <li><strong>بطاقة الهدف:</strong> توضّح المطلوب — مثل «مات في نقلتين» أو «أوجد الحل الصحيح — 3 نقلات».</li>
+      <li><strong>بطاقة التقدّم:</strong> تتابع دورك الحالي، مثل «نقلتك 1 من 3»، وتُحدَّث بعد كل نقلة صحيحة.</li>
+      <li><strong>المرشّحات:</strong> اختر المستوى (المبتدئ حتى الخبير) والموضوع (كش ملك، تثبيت، شوكة، نهاية لعب…) أو اتركهما «الكل».</li>
+      <li><strong>اللعب:</strong> نفّذ النقلة الصحيحة على الرقعة؛ يردّ الخصم تلقائيًا ثم يأتي دورك التالي. النقلة الخاطئة تُظهر رسالة وتسمح بإعادة المحاولة أو كشف الحل.</li>
+      <li><strong>تلميح:</strong> يضيء مربعي النقلة الصحيحة مؤقتًا دون كشف الحل كاملًا.</li>
+      <li><strong>إظهار الحل:</strong> يُعرض الحل خطوة بخطوة بإيقاع مريح مع كتابة كل نقلة برمزها (مثل «الحل (2/5): Qxf7+»). يمكنك الضغط على <strong>إيقاف الحل</strong> في أي لحظة لإيقاف العرض.</li>
+      <li><strong>إعادة المحاولة / لغز جديد:</strong> لإعادة اللغز نفسه أو الانتقال إلى لغز آخر.</li>
+      <li><strong>الإحصاءات:</strong> تقييم تقديري، عدد الألغاز المحلولة، السلسلة الحالية وأفضل سلسلة، ودقة الأداء. كشف الحل لا يُحتسب ضمن التقييم.</li>
+    </ul>
+    <div class="tip"><b>نصيحة:</b> ابدأ بالألغاز القصيرة (نقلة أو نقلتان) لتثبيت أنماط التكتيك، ثم انتقل إلى المواضيع الأصعب تدريجيًا.</div>
+  </section>
+
+  <section id="openings">
+    <h2><span class="num">6</span> مستكشف الافتتاحيات</h2>
+    <ul>
+      <li>ابحث بالاسم أو برمز ECO (مثل <code>C65</code>) أو بتسلسل النقلات (مثل <code>e4 e5 Nf3</code>).</li>
+      <li>تنقّل على الرقعة أو اختر من قائمة الافتتاحيات والنقلات المقترحة لاستعراض الفروع.</li>
+      <li>لكل افتتاحية نسب الاستخدام بين اللاعبين المصنّفين وأمثلة من المباريات، ويمكن العودة إلى بداية الشجرة في أي وقت.</li>
+    </ul>
+  </section>
+
+  <section id="saved">
+    <h2><span class="num">7</span> الوضعيات المحفوظة</h2>
+    <ul>
+      <li>احفظ أي وضعية من لوحة التحليل مع اسم للرجوع إليها لاحقًا.</li>
+      <li>ابحث في المحفوظات، وافتح أي وضعية في لوحة التحليل بضغطة واحدة، أو احذف ما لا تحتاجه.</li>
+      <li><strong>التصدير والاستيراد:</strong> صدّر كل المحفوظات كملف JSON للاحتفاظ بنسخة احتياطية أو نقلها إلى متصفح آخر، واستوردها بالطريقة نفسها.</li>
+    </ul>
+    <p>تُخزَّن المحفوظات والإحصاءات والإعدادات محليًا في متصفحك فقط، ومسح بيانات الموقع من المتصفح يحذفها.</p>
+  </section>
+
+  <section id="settings">
+    <h2><span class="num">8</span> الإعدادات والمحرك</h2>
+    <table>
+      <thead><tr><th>الإعداد</th><th>ما يفعله</th></tr></thead>
+      <tbody>
+        <tr><td>إظهار الإحداثيات</td><td>إظهار أو إخفاء أسماء الملفات والصفوف على الرقعة.</td></tr>
+        <tr><td>تحليل تلقائي بعد كل نقلة</td><td>يبدأ المحرك التحليل فورًا بعد كل نقلة في لوحة التحليل.</td></tr>
+        <tr><td>أسهم أفضل النقلات</td><td>إظهار أو إخفاء أسهم النقلات المقترحة على الرقعة.</td></tr>
+        <tr><td>حركات انتقالية</td><td>تفعيل أو تعطيل حركة القطع عند التنقل بين النقلات.</td></tr>
+        <tr><td>قاعدة نهايات اللعب</td><td>تفعيل استعلام قاعدة Lichess عن بُعد عند وجود 7 قطع أو أقل.</td></tr>
+        <tr><td>عمق التحليل الافتراضي</td><td>العمق المستخدم افتراضيًا (من 10 إلى 26).</td></tr>
+        <tr><td>عدد الخطوط في كل بحث</td><td>عدد الخطوط التي يعرضها المحرك (1 إلى 5).</td></tr>
+        <tr><td>حدّ زمن البحث</td><td>حدّ أقصى بالمللي ثانية لكل بحث، و0 يعني بلا حد.</td></tr>
+        <tr><td>ذاكرة المحرك</td><td>حجم جدول التجزئة للمحرك (16 إلى 256 ميغابايت).</td></tr>
+        <tr><td>محرك التحليل</td><td>تلقائي (يجرّب Full ثم يتحوّل إلى Lite عند الحاجة)، أو Full (NNUE الأقوى)، أو Lite (الأخف).</td></tr>
+      </tbody>
+    </table>
+    <h3>كيف يُخزَّن المحرك؟</h3>
+    <p>في أول استخدام يُحمَّل المحرك مرة واحدة فقط. يحفظ الموقع ملفاته في <strong>كاش المتصفح</strong> (Cache Storage)، لذلك تبدأ التحليلات اللاحقة بسرعة دون إعادة تنزيل. بنية Full تشمل شبكة NNUE ويبلغ حجمها نحو 95 ميغابايت عند أول تحميل، أما Lite فأصغر بكثير. إذا كان الجهاز أو الشبكة محدودين اختر Lite من الإعدادات.</p>
+    <p>زر <strong>استعادة الافتراضيات</strong> يعيد كل الإعدادات إلى حالتها الأصلية دون حذف المحفوظات.</p>
+  </section>
+
+  <section id="tips">
+    <h2><span class="num">9</span> نصائح وحلّ المشكلات</h2>
+    <ul>
+      <li><strong>لا يعمل المحرك:</strong> تأكد أن الصفحة مفتوحة عبر HTTPS أو خادم محلي (<code>http://</code>) وليس من ملف محلي <code>file://</code>، وأن المتصفح يدعم WebAssembly.</li>
+      <li><strong>بطء التحميل في المرة الأولى:</strong> طبيعي بسبب تنزيل ملفات المحرك. بعد اكتماله مرة واحدة ستكون الفتحات التالية أسرع بكثير.</li>
+      <li><strong>فشل Full:</strong> في الوضع «تلقائي» ينتقل الموقع إلى Lite تلقائيًا ويُكمل العمل، ويمكنك اختيار Lite يدويًا من الإعدادات.</li>
+      <li><strong>الهاتف:</strong> الواجهة متجاوبة بالكامل؛ استخدم الشاشة عموديًا أو أفقيًا، وتعمل اللمس والسحب على الرقعة.</li>
+      <li><strong>تحديث الصفحة لا يُظهر آخر نسخة:</strong> قد يحتفظ المتصفح بنسخة قديمة مؤقتًا؛ أعد التحميل بقوة أو افتح الموقع في تبويب خاص.</li>
+      <li><strong>اختصارات لوحة المفاتيح:</strong> يمكن التنقل بين عناصر الواجهة بمفتاح <kbd>Tab</kbd> وتنفيذ الأزرار بمفتاح <kbd>Enter</kbd> أو <kbd>Space</kbd>، وكل الأزرار موصوفة لقارئات الشاشة.</li>
+    </ul>
+  </section>
+
+  <section id="privacy">
+    <h2><span class="num">10</span> الخصوصية والتراخيص</h2>
+    <p>جميع الحسابات والتحليلات تجري داخل متصفحك؛ لا يوجد خادم خاص بالموقع ولا تتبّع. تُحمَّل بيانات الافتتاحيات والألغاز من ملفات الموقع نفسه، ولا يُتصل بأي طرف خارجي إلا عند تفعيل قاعدة نهايات اللعب اختياريًا.</p>
+    <ul>
+      <li>محرك Stockfish 19 — رخصة GPLv3.</li>
+      <li>قواعد الشطرنج chess.js — رخصة BSD.</li>
+      <li>الألغاز والافتتاحيات من Lichess — رخصة CC0.</li>
+    </ul>
+    <p>راجع ملفات <code>licenses/</code> و<code>THIRD-PARTY.md</code> في المشروع للتفاصيل الكاملة.</p>
+  </section>
+
+  <footer>
+    <p><a href="./">العودة إلى التطبيق</a> · Midnight Board — تحليل شطرنج احترافي داخل متصفحك</p>
+  </footer>
+</main>
+</body>
+</html>
