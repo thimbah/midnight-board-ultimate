@@ -20,7 +20,7 @@
   .row.bad { border-left-color: #7a2f2f; }
   .row.bad .mark { color: #ff8a8a; }
   .row.bad .msg { display: block; color: #ffb3b3; white-space: pre-wrap; margin: 2px 0 4px 18px; }
-  .ms { color: #5f6b7d; }
+  .ms { color: #96a1b4; }
   .skip { color: #8a94a6; }
   @media print { body { background: #fff; color: #000; } }
 </style>
@@ -38,7 +38,10 @@ const out = document.getElementById("results");
 const verdict = document.getElementById("verdict");
 const filter = new URLSearchParams(location.search).get("only") || "";
 
+let finished = false;
+
 function render(report) {
+  const complete = finished && report.tests.length >= report.total;
   out.replaceChildren();
   let lastGroup = null;
   for (const t of report.tests) {
@@ -69,15 +72,19 @@ function render(report) {
   }
   const { passed, failed, skipped, total } = report;
   const ok = failed === 0 && total > 0;
-  verdict.className = ok ? "pass" : "fail";
-  verdict.textContent = `RESULT: ${ok ? "PASS" : "FAIL"} — ${passed}/${total} passed` +
-    (failed ? `, ${failed} failed` : "") + (skipped ? `, ${skipped} skipped` : "") +
-    ` (${report.ms}ms)`;
-  window.__testReport = { ...report, ok };
-  document.title = "Midnight Board tests — " + (ok ? "PASS" : "FAIL");
+  verdict.className = !complete ? "running" : ok ? "pass" : "fail";
+  verdict.textContent = !complete
+    ? `RUNNING — ${report.tests.length}/${total} done (${passed} passed)`
+    : `RESULT: ${ok ? "PASS" : "FAIL"} — ${passed}/${total} passed` +
+      (failed ? `, ${failed} failed` : "") + (skipped ? `, ${skipped} skipped` : "") +
+      ` (${report.ms}ms)`;
+  window.__testReport = { ...report, ok: complete && ok };
+  document.title = complete ? "Midnight Board tests — " + (ok ? "PASS" : "FAIL") : "Midnight Board tests — running";
 }
 
 runAll({ filter, onUpdate: render }).then((report) => {
+  finished = true;
+  render(report);
   const done = document.createElement("div");
   done.id = "done";
   done.style.cssText = "margin-top:18px;padding:10px 12px;border-radius:8px;background:#12192a;border:1px solid #223049;font-weight:700";

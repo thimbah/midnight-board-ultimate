@@ -23,7 +23,7 @@ const LABEL_ICON = {
   blunder: "??", forced: "=", lost: "✕", unanalysed: "…"
 };
 
-export function createPgnView({ engine, getSettings }) {
+export function createPgnView({ engine, getSettings, ensureEngine }) {
   const els = {
     boardEl: $("#pgnBoard"),
     badge: $("#pgnBadge"),
@@ -41,6 +41,7 @@ export function createPgnView({ engine, getSettings }) {
     moveList: $("#pgnMoveList"),
     moments: $("#pgnMoments"),
     graph: $("#pgnGraph"),
+    graphEmpty: $("#pgnGraphEmpty"),
     accWhite: $("#accWhite"),
     accBlack: $("#accBlack"),
     accWhiteBar: $("#accWhiteBar"),
@@ -141,12 +142,12 @@ export function createPgnView({ engine, getSettings }) {
     els.accWhiteBar.style.width = "0%";
     els.accBlackBar.style.width = "0%";
     els.graph.innerHTML = "";
+    if (els.graphEmpty) els.graphEmpty.hidden = false;
     els.moments.innerHTML = `<li class="empty-state">${escapeHtml(t("pgn.noMoments"))}</li>`;
     setBadge(t("pgn.loaded"), "ok");
     message(t("pgn.parsed", { count: parsed.moves.length }), "ok");
     renderPosition();
     renderMoveList();
-    if (announce) toast(t("pgn.imported"));
     return true;
   }
 
@@ -575,8 +576,10 @@ export function createPgnView({ engine, getSettings }) {
   function renderGraph() {
     if (!state.positions.length) {
       els.graph.innerHTML = "";
+      if (els.graphEmpty) els.graphEmpty.hidden = false;
       return;
     }
+    if (els.graphEmpty) els.graphEmpty.hidden = true;
     const points = graphPoints(state.positions, state.evals);
     const path = graphPath(points);
     const width = 600;
@@ -656,6 +659,21 @@ export function createPgnView({ engine, getSettings }) {
   /* ── wiring ────────────────────────────────────────── */
 
   function bind() {
+    const sampleBtn = $("#pgnSampleBtn");
+    if (sampleBtn) {
+      sampleBtn.addEventListener("click", () => {
+        const sample = `[Event "Paris Opera"]
+[Site "Paris FRA"]
+[Date "1858.??.??"]
+[White "Paul Morphy"]
+[Black "Duke Karl / Count Isouard"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0`;
+        els.input.value = sample;
+        loadText(sample);
+      });
+    }
     els.analyzeBtn.addEventListener("click", analyze);
     els.stopBtn.addEventListener("click", stop);
     els.pauseBtn && els.pauseBtn.addEventListener("click", pauseResume);

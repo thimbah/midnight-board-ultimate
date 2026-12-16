@@ -232,7 +232,8 @@ function setEngineChoice(choice) {
 const analysis = createAnalysisView({
   engine,
   getSettings,
-  savePosition: (payload) => savePosition(payload)
+  savePosition: (payload) => savePosition(payload),
+  ensureEngine: () => ensureEngine()
 });
 
 const views = {
@@ -270,7 +271,7 @@ let pgnPromise = null;
 function ensurePgn() {
   if (pgnPromise) return pgnPromise;
   pgnPromise = import("./pgn-controller.js").then(({ createPgnView }) => {
-    const view = createPgnView({ engine, getSettings });
+    const view = createPgnView({ engine, getSettings, ensureEngine: () => ensureEngine() });
     views.pgn = { el: $("#view-pgn"), activate: () => view.activate(), deactivate: () => view.deactivate(), getState: () => view.getState() };
     return view;
   });

@@ -32,8 +32,8 @@ const DETAIL = {
 };
 
 const SKIN = {
-  w: { fill: "url(#mbWhiteFill)", stroke: "#2a2016", detail: "rgba(42,32,22,.55)" },
-  b: { fill: "url(#mbBlackFill)", stroke: "#05070b", detail: "rgba(240,232,214,.5)" }
+  w: { fill: "url(#mbWhiteFill)", stroke: "#1b2333", detail: "rgba(27,35,51,.6)" },
+  b: { fill: "url(#mbBlackFill)", stroke: "#04070d", detail: "rgba(240,232,214,.55)" }
 };
 
 let defsReady = false;
@@ -44,10 +44,10 @@ export function ensurePieceDefs() {
   holder.innerHTML = `<svg id="mbPieceDefs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
     <defs>
       <linearGradient id="mbWhiteFill" x1="0" y1="0" x2="0.35" y2="1">
-        <stop offset="0" stop-color="#fffdf6"/><stop offset="0.55" stop-color="#f6efdd"/><stop offset="1" stop-color="#e2d4b7"/>
+        <stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#f8f3e8"/><stop offset="1" stop-color="#e6dbc5"/>
       </linearGradient>
       <linearGradient id="mbBlackFill" x1="0" y1="0" x2="0.35" y2="1">
-        <stop offset="0" stop-color="#4b5563"/><stop offset="0.5" stop-color="#2a313b"/><stop offset="1" stop-color="#11161e"/>
+        <stop offset="0" stop-color="#5a6980"/><stop offset="0.45" stop-color="#2c374b"/><stop offset="1" stop-color="#0c111c"/>
       </linearGradient>
     </defs>
   </svg>`;
@@ -71,8 +71,9 @@ export function pieceSVG(ch) {
     else detailMarkup += `<path d="${d.d}" fill="none" stroke="${skin.detail}" stroke-width="${d.width || 1.1}"/>`;
   }
   return `<svg viewBox="0 0 45 45" aria-hidden="true" focusable="false">
-    <g transform="translate(22.5 0) scale(1.1 1) translate(-22.5 0)">
+    <g transform="translate(22.5 0) scale(1.12 1) translate(-22.5 0)">
       <path d="${paths}" fill="${skin.fill}" stroke="${skin.stroke}" stroke-width="1.7" stroke-linejoin="round" paint-order="stroke"/>
+      ${white ? "" : `<path d="${paths}" fill="none" stroke="rgba(235,225,205,.34)" stroke-width="0.6" stroke-linejoin="round" pointer-events="none"/>`}
       ${detailMarkup}
     </g>
   </svg>`;

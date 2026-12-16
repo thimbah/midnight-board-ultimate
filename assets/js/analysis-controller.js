@@ -21,7 +21,7 @@ import * as tablebase from "./tablebase.js";
 
 const MAX_HISTORY = 400;
 
-export function createAnalysisView({ engine, getSettings, savePosition }) {
+export function createAnalysisView({ engine, getSettings, savePosition, ensureEngine }) {
   const root = $("#view-analysis");
   const els = {
     board: $("#analysisBoard"),
@@ -415,10 +415,10 @@ export function createAnalysisView({ engine, getSettings, savePosition }) {
   function renderBreakdown() {
     const metrics = positionMetrics(state.game);
     els.breakdown.innerHTML = metrics.map((row) => `
-      <div class="breakdown__row">
-        <span class="breakdown__label">${escapeHtml(t(`break.${row.key}`))}</span>
-        <span class="breakdown__bar"><i style="--fill:${row.value}%"></i></span>
-        <span class="breakdown__value mono">${row.value}</span>
+      <div class="brk">
+        <span class="brk__label">${escapeHtml(t(`break.${row.key}`))}</span>
+        <span class="brk__track"><span class="brk__fill" style="width:${Number(row.value) || 0}%"></span></span>
+        <span class="brk__value mono">${row.value}</span>
       </div>`).join("");
   }
 

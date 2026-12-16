@@ -341,11 +341,17 @@
             <input type="file" id="pgnFile" accept=".pgn,text/plain" hidden>
           </label>
         </div>
+      </div>
+
+      <div class="panel analysis-panel">
+        <div class="panel__head">
+          <h2 class="panel__title" data-i18n="pgn.review">مراجعة المباراة</h2>
+        </div>
 
         <div class="pgn-input">
           <label class="field">
             <span data-i18n="pgn.paste">الصق PGN</span>
-            <textarea id="pgnInput" class="text-area" rows="5" spellcheck="false" placeholder='[Event "…"]&#10;1. e4 e5 2. Nf3 Nc6 …'></textarea>
+            <textarea id="pgnInput" class="text-area" rows="3" spellcheck="false" placeholder='[Event "…"]&#10;1. e4 e5 2. Nf3 Nc6 …'></textarea>
           </label>
           <div class="pgn-input__actions">
             <select class="select" id="pgnDepthSelect" aria-label="depth" title="depth">
@@ -359,6 +365,7 @@
               <option value="24">24</option>
               <option value="26">26</option>
             </select>
+            <button class="ghost-btn" id="pgnSampleBtn" type="button" data-i18n="pgn.sample">جرّب مباراة نموذجية</button>
             <button class="primary-btn" id="analyzePgnBtn" type="button" data-i18n="pgn.analyze">حلّل المباراة</button>
             <button class="ghost-btn" id="pausePgnBtn" type="button" disabled data-i18n="pgn.pause">إيقاف مؤقت</button>
             <button class="ghost-btn" id="stopPgnBtn" type="button" disabled data-i18n="engine.stop">إيقاف</button>
@@ -369,12 +376,6 @@
             <div class="progress__fill" id="pgnProgress"></div>
           </div>
           <p class="fine-print" id="pgnMessage" role="status"></p>
-        </div>
-      </div>
-
-      <div class="panel analysis-panel">
-        <div class="panel__head">
-          <h2 class="panel__title" data-i18n="pgn.review">مراجعة المباراة</h2>
         </div>
 
         <div class="accuracy">
@@ -392,6 +393,7 @@
 
         <div class="graph-wrap">
           <svg class="eval-graph" id="pgnGraph" viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-label="منحنى التقييم"></svg>
+          <p class="graph__empty" id="pgnGraphEmpty" data-i18n="pgn.noAnalysis">شغّل التحليل لعرض الدقة والمنحنى.</p>
         </div>
 
         <div class="move-table" id="pgnMoveList" role="list"></div>

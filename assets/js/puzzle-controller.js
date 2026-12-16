@@ -8,7 +8,7 @@
  * the stored solution, when the position is mate-in-one and the move also
  * mates, or when the dataset lists it as an accepted alternative. Anything
  * else is a legal-but-wrong try and is reported as such. */
-import { t } from "./i18n.js";
+import { t, themeName, getLang } from "./i18n.js";
 import { $, $$, toast, escapeHtml, askPromotion } from "./ui.js";
 import { BoardView } from "./board-view.js";
 import {
@@ -206,7 +206,7 @@ export function createPuzzleView() {
     return loadState.puzzles.filter((p) => {
       const rating = Number(p.rating) || 0;
       if (rating < range[0] || rating > range[1]) return false;
-      if (theme !== "all" && !(p.themes || []).includes(theme)) return false;
+      if (theme && theme !== "all" && theme !== "any" && !(p.themes || []).includes(theme)) return false;
       return true;
     });
   }
@@ -233,7 +233,7 @@ export function createPuzzleView() {
   function populateThemes() {
     if (!els.theme) return;
     const options = [`<option value="all">${escapeHtml(t("puzzle.allThemes"))}</option>`]
-      .concat(loadState.themes.slice(0, 200).map((theme) => `<option value="${escapeHtml(theme)}">${escapeHtml(theme)}</option>`));
+      .concat(loadState.themes.slice(0, 200).map((theme) => `<option value="${escapeHtml(theme)}">${escapeHtml(themeName(theme))}</option>`));
     els.theme.innerHTML = options.join("");
   }
 
@@ -442,10 +442,10 @@ export function createPuzzleView() {
       els.badge.hidden = false;
     }
     if (els.meta) {
-      els.meta.innerHTML = `<span class="mono">${puzzle.rating || "?"}</span> · ${escapeHtml((puzzle.themes || []).slice(0, 3).join(", "))}`;
+      els.meta.innerHTML = `<span class="mono">${puzzle.rating || "?"}</span> · ${escapeHtml((puzzle.themes || []).slice(0, 3).map(themeName).join(getLang() === "ar" ? "، " : ", "))}`;
     }
     if (els.themes) {
-      els.themes.innerHTML = (puzzle.themes || []).map((theme) => `<span class="chip">${escapeHtml(theme)}</span>`).join("");
+      els.themes.innerHTML = (puzzle.themes || []).map((theme) => `<span class="chip">${escapeHtml(themeName(theme))}</span>`).join("");
     }
     if (els.sub) {
       const turn = state.game ? state.game.turn() : puzzle.fen.split(" ")[1];

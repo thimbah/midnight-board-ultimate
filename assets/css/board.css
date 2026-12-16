@@ -257,3 +257,150 @@
   .palette__row { gap: 4px; padding: 4px; }
   .editor__foot .primary-btn { margin-inline-start: 0; flex: 1 1 100%; }
 }
+
+
+/* ══════════════════════════════════════════════════════════
+   Midnight Board 3.0 — board identity layer
+   Slate-blue & ivory board on an obsidian frame.
+   ══════════════════════════════════════════════════════════ */
+
+.board-stage { gap: 16px; margin: 6px 0 12px; }
+.board-frame {
+  padding: 12px;
+  border-radius: 18px;
+  background:
+    linear-gradient(155deg, rgba(228, 192, 125, 0.24), rgba(228, 192, 125, 0.05) 42%, rgba(0, 0, 0, 0.35)),
+    #0c1424;
+  border: 1px solid rgba(228, 192, 125, 0.3);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+[data-theme="light"] .board-frame {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.7), rgba(236, 224, 204, 0.8)), #e9dcc6;
+  border-color: rgba(120, 88, 40, 0.26);
+  box-shadow: 0 22px 48px rgba(72, 52, 22, 0.2), inset 0 1px 0 #fff;
+}
+
+.board {
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+[data-theme="light"] .board { box-shadow: 0 0 0 1px rgba(90, 68, 38, 0.35), 0 10px 24px rgba(72, 52, 22, 0.18); }
+.sq { box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.05); }
+.sq__piece {
+  width: 95%; height: 95%;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.42)) drop-shadow(0 1px 0 rgba(255, 255, 255, 0.1));
+}
+.sq__coord {
+  font-size: clamp(8.5px, 1.45vmin, 11px); font-weight: 700; opacity: 0.9;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.sq[data-color="l"] .sq__coord { color: color-mix(in srgb, var(--board-dark) 88%, #000); }
+.sq[data-color="d"] .sq__coord { color: var(--board-light); }
+
+/* last move */
+.sq--last::before {
+  background: rgba(244, 214, 150, 0.42);
+  box-shadow: inset 0 0 0 200px rgba(244, 214, 150, 0.14), inset 0 0 0 2px rgba(248, 224, 171, 0.55);
+  mix-blend-mode: normal;
+}
+[data-theme="light"] .sq--last::before { background: rgba(240, 196, 92, 0.42); box-shadow: inset 0 0 0 200px rgba(244, 204, 110, 0.25), inset 0 0 0 2px rgba(196, 142, 42, 0.55); }
+
+/* selection */
+.sq--sel { box-shadow: inset 0 0 0 3px var(--gold-strong), inset 0 0 22px rgba(228, 192, 125, 0.4); }
+.sq--sel::after { background: rgba(244, 214, 150, 0.2); }
+
+/* legal targets */
+.sq--move::after {
+  width: 24%; height: 24%;
+  background: rgba(8, 13, 24, 0.32);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+}
+.sq--capture::after {
+  inset: 7%;
+  border: 4px solid rgba(244, 214, 150, 0.82);
+  box-shadow: inset 0 0 0 2px rgba(8, 13, 24, 0.35), 0 0 0 2px rgba(8, 13, 24, 0.25);
+}
+[data-theme="light"] .sq--move::after { background: rgba(40, 32, 20, 0.26); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.4); }
+[data-theme="light"] .sq--capture::after { border-color: rgba(150, 104, 34, 0.8); }
+
+/* check */
+.sq--check::before { background: radial-gradient(circle at 50% 50%, rgba(236, 88, 68, 0.92), rgba(236, 88, 68, 0) 72%); }
+.sq--solution { box-shadow: inset 0 0 0 3px rgba(127, 180, 255, 0.95); }
+.sq--solution::after { background: rgba(127, 180, 255, 0.22); }
+
+/* eval bar */
+.eval-bar {
+  width: 15px; border-radius: 9px; overflow: visible;
+  background: linear-gradient(180deg, #18233a 0%, #0a1120 50%, #18233a 100%);
+  border: 1px solid rgba(228, 192, 125, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55), 0 10px 24px rgba(0, 0, 0, 0.35), 0 0 18px rgba(228, 192, 125, 0.12);
+}
+.eval-bar::before {
+  content: ""; position: absolute; inset: 2px; border-radius: 6px; z-index: 3; pointer-events: none;
+  background: repeating-linear-gradient(180deg, transparent 0 calc(10% - 1px), rgba(255, 255, 255, 0.16) calc(10% - 1px) 10%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0 42%, transparent 42% 58%, #000 58% 100%);
+  mask-image: linear-gradient(180deg, #000 0 42%, transparent 42% 58%, #000 58% 100%);
+}
+.eval-bar__white { border-radius: 9px 9px 0 0; background: linear-gradient(180deg, #ffffff 0%, #f3ecdb 70%, #e2d5ba 100%); box-shadow: inset 0 1px 0 #fff; }
+.eval-bar__mid {
+  height: 3px; border-radius: 2px; top: calc(50% - 1px);
+  background: var(--gold-strong); box-shadow: 0 0 10px rgba(228, 192, 125, 0.85);
+}
+.eval-bar__mid::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: linear-gradient(135deg, #fbe6b8, #d2ab64);
+  border: 1px solid #0b1220; border-radius: 2px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.board-meta { margin-bottom: 8px; }
+.eval-readout {
+  font-size: 14px; color: var(--gold-strong);
+  padding: 3px 10px; border-radius: 8px;
+  background: rgba(228, 192, 125, 0.1); border: 1px solid rgba(228, 192, 125, 0.25);
+}
+
+.board-toolbar {
+  gap: 3px; padding: 6px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+[data-theme="light"] .board-toolbar { background: rgba(31, 24, 15, 0.04); border-color: rgba(31, 24, 15, 0.09); }
+.board-toolbar .primary-btn { border-radius: 10px; }
+
+.editor {
+  border-radius: 14px; border-color: rgba(228, 192, 125, 0.42);
+  background: rgba(228, 192, 125, 0.055);
+}
+.palette__row[data-color="w"] { background: linear-gradient(180deg, #f2ead8, #e5dac4); border-radius: 12px; }
+.palette__row[data-color="b"] { background: linear-gradient(180deg, #1a2334, #0e1524); border-radius: 12px; }
+.palette__btn { border-radius: 9px; }
+.palette__btn.is-active { border-color: var(--gold-strong); box-shadow: 0 0 0 3px rgba(228, 192, 125, 0.3); }
+
+.turn-indicator {
+  padding: 7px 13px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.09);
+  font-weight: 500;
+}
+.turn-indicator__dot { width: 12px; height: 12px; background: #fbf7ee; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15), 0 2px 6px rgba(0, 0, 0, 0.4); }
+.turn-indicator[data-turn="b"] .turn-indicator__dot { background: #1c2536; box-shadow: 0 0 0 1.5px rgba(228, 192, 125, 0.5); }
+
+/* Viewport-aware board sizing so the whole workspace stays above the fold. */
+@media (min-width: 700px) {
+  .board-frame {
+    max-width: min(100%, max(320px, calc(100dvh - 360px)));
+    min-width: 320px; margin-inline: auto;
+  }
+  #view-puzzles .board-frame,
+  #view-openings .board-frame,
+  #view-saved .board-frame {
+    max-width: min(100%, max(320px, calc(100dvh - 400px)));
+  }
+}
+@media (max-width: 640px) {
+  .board-stage { gap: 9px; }
+  .board-frame { padding: 7px; border-radius: 14px; }
+  .eval-bar { width: 10px; border-radius: 6px; }
+}
