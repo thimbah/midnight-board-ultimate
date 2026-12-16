@@ -34,18 +34,71 @@ export function squareLabel(square, piece, lang = getLang()) {
   return `${square} — ${white ? "white" : "black"} ${name}`;
 }
 
-export function openDialog(el) {
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const dialogOpeners = new WeakMap();
+
+function visibleFocusables(root) {
+  return [...root.querySelectorAll(FOCUSABLE)].filter((node) => {
+    if (node.hidden || node.closest("[hidden]")) return false;
+    const rect = node.getBoundingClientRect();
+    return rect.width > 0 || rect.height > 0 || node === document.activeElement;
+  });
+}
+
+export function openDialog(el, { initialFocus = null } = {}) {
   if (!el) return;
+  if (el.hidden) {
+    const opener = document.activeElement;
+    if (opener && opener !== document.body && !el.contains(opener)) dialogOpeners.set(el, opener);
+  }
   el.hidden = false;
-  const focusable = el.querySelector("button, input, select");
-  if (focusable) focusable.focus();
   el.dataset.open = "true";
+  const target = initialFocus || el.querySelector("[autofocus]") || visibleFocusables(el)[0] || el.querySelector(".modal__card");
+  if (target) {
+    if (!target.matches(FOCUSABLE) && !target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+    target.focus({ preventScroll: true });
+  }
 }
 
 export function closeDialog(el) {
   if (!el) return;
+  const wasOpen = !el.hidden;
   el.hidden = true;
   delete el.dataset.open;
+  if (!wasOpen) return;
+  const opener = dialogOpeners.get(el);
+  dialogOpeners.delete(el);
+  if (opener && opener.isConnected && typeof opener.focus === "function") {
+    const target = opener.closest("[hidden]") ? null : opener;
+    if (target) target.focus({ preventScroll: true });
+  }
+}
+
+/* Keeps Tab / Shift+Tab inside the open dialog and restores focus on Escape. */
+if (typeof document !== "undefined") {
+  document.addEventListener("keydown", (ev) => {
+    const dialog = document.querySelector('.modal[data-open="true"]:not([hidden])');
+    if (!dialog) return;
+    if (ev.key === "Tab") {
+      const items = visibleFocusables(dialog);
+      if (!items.length) {
+        ev.preventDefault();
+        const card = dialog.querySelector(".modal__card");
+        if (card) card.focus();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (ev.shiftKey && (active === first || !dialog.contains(active))) {
+        ev.preventDefault();
+        last.focus();
+      } else if (!ev.shiftKey && (active === last || !dialog.contains(active))) {
+        ev.preventDefault();
+        first.focus();
+      }
+    }
+  });
 }
 
 /* Shared promotion chooser. Resolves with "q"|"r"|"b"|"n" or null. */
@@ -58,7 +111,8 @@ export function askPromotion(color) {
     promoResolver = resolve;
     grid.innerHTML = ["q", "r", "b", "n"].map((kind) => {
       const piece = color === "w" ? kind.toUpperCase() : kind;
-      return `<button type="button" class="promo-choice" data-kind="${kind}">${pieceSVG(piece)}</button>`;
+      const name = kind === "n" ? pieceName("n") : pieceName(kind);
+      return `<button type="button" class="promo-choice" data-kind="${kind}" aria-label="${escapeHtml(name)}">${pieceSVG(piece)}</button>`;
     }).join("");
     [...grid.querySelectorAll(".promo-choice")].forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -86,12 +140,14 @@ export function bindDialogDismiss(el) {
   if (el.dataset.dismissBound === "true") return;
   el.dataset.dismissBound = "true";
   el.addEventListener("click", (ev) => {
-    if (ev.target === el) closeDialog(el);
+    if (ev.target !== el) return;
+    if (el.id === "promoDialog") settlePromotion();
+    else closeDialog(el);
   });
   document.addEventListener("keydown", (ev) => {
     if (ev.key !== "Escape" || el.hidden) return;
-    closeDialog(el);
     if (el.id === "promoDialog") settlePromotion();
+    else closeDialog(el);
   });
 }
 
@@ -178,8 +234,7 @@ export function confirmDialog(message, { title = null, confirmLabel = null } = {
       if (ev.target === dialog) finish(false);
     });
     document.addEventListener("keydown", onKey, true);
-    openDialog(dialog);
-    okBtn.focus();
+    openDialog(dialog, { initialFocus: cancelBtn || okBtn });
   });
 }
 

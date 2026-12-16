@@ -26,7 +26,7 @@
       </span>
     </a>
 
-    <nav class="nav" aria-label="الأقسام" id="mainNav">
+    <nav class="nav" aria-label="أقسام الموقع" data-i18n-aria="nav.aria" id="mainNav">
       <button class="nav__tab is-active" data-view="analysis" type="button"><span data-i18n="nav.analysis">تحليل</span></button>
       <button class="nav__tab" data-view="puzzles" type="button"><span data-i18n="nav.puzzles">ألغاز</span></button>
       <button class="nav__tab" data-view="pgn" type="button"><span data-i18n="nav.pgn">تحليل PGN</span></button>
@@ -36,12 +36,12 @@
 
     <div class="topbar__actions">
       <a class="guide-btn" href="guide.html" data-i18n="guide.link">دليل الاستخدام</a>
-      <span class="engine-chip" id="engineChip" data-state="idle" aria-live="polite">
+      <span class="engine-chip" id="engineChip" data-state="idle" role="status" aria-live="polite" aria-label="حالة المحرك" data-i18n-aria="a11y.engineStatus">
         <span class="engine-chip__dot" aria-hidden="true"></span>
-        <span class="engine-chip__label" id="engineChipLabel" data-i18n="engine.loading">تهيئة المحرك…</span>
+        <span class="engine-chip__label" id="engineChipLabel" data-i18n="engine.idle">المحرك غير مُحمَّل</span>
         <span class="engine-chip__badge" id="engineBadge" hidden>Lite</span>
       </span>
-      <button class="icon-btn" id="langBtn" type="button" aria-label="Switch to English" title="English"><span aria-hidden="true">EN</span></button>
+      <button class="icon-btn" id="langBtn" type="button" aria-label="تبديل اللغة إلى الإنجليزية" data-i18n-aria="a11y.lang" title="تبديل اللغة" data-i18n-title="a11y.lang"><span aria-hidden="true">EN</span></button>
       <button class="icon-btn" id="themeBtn" type="button" aria-label="تبديل السمة" data-i18n-aria="a11y.theme">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       </button>
@@ -69,13 +69,18 @@
           </div>
         </div>
 
+        <div class="tip" id="onboardTip" role="note" hidden>
+          <span data-i18n="tip.analysis">مرحباً! حرّك قطعة على الرقعة ثم اضغط «حلّل الوضعية»، أو فعّل التحليل التلقائي من الإعدادات. دليل الاستخدام متاح في أسفل الصفحة.</span>
+          <button class="ghost-btn tip__close" id="onboardTipClose" type="button" data-i18n="tip.dismiss" aria-label="إخفاء" data-i18n-aria="tip.dismiss">إخفاء</button>
+        </div>
+
         <div class="board-stage">
           <div class="eval-bar" id="evalBar" aria-hidden="true">
             <div class="eval-bar__white" id="evalWhite"></div>
             <div class="eval-bar__mid" aria-hidden="true"></div>
           </div>
           <div class="board-frame">
-            <div class="board" id="analysisBoard" role="group" aria-label="رقعة الشطرنج" data-flipped="false"></div>
+            <div class="board" id="analysisBoard" role="group" aria-label="رقعة التحليل" data-i18n-aria="board.aria.analysis" data-flipped="false"></div>
           </div>
         </div>
         <div class="board-meta">
@@ -84,36 +89,36 @@
           <span id="nodesReadout" class="mono">0 nodes</span>
         </div>
 
-        <div class="board-toolbar" role="toolbar" aria-label="أدوات الرقعة">
-          <button class="tool-btn" id="flipBtn" type="button" title="اقلب الرقعة" aria-label="اقلب الرقعة">
+        <div class="board-toolbar" role="toolbar" aria-label="أدوات الرقعة" data-i18n-aria="board.toolbar">
+          <button class="tool-btn" id="flipBtn" type="button" title="اقلب الرقعة" data-i18n-title="board.flipAria" aria-label="اقلب الرقعة" data-i18n-aria="board.flipAria">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h13l-3-3M21 17H8l3 3"/></svg>
             <span data-i18n="board.flip">اقلب</span>
           </button>
-          <button class="tool-btn" id="undoBtn" type="button" title="تراجع" aria-label="تراجع">
+          <button class="tool-btn" id="undoBtn" type="button" title="تراجع عن النقلة" data-i18n-title="board.undoAria" aria-label="تراجع عن النقلة" data-i18n-aria="board.undoAria">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
             <span data-i18n="board.undo">تراجع</span>
           </button>
-          <button class="tool-btn" id="redoBtn" type="button" title="إعادة" aria-label="إعادة" disabled>
+          <button class="tool-btn" id="redoBtn" type="button" title="إعادة النقلة" data-i18n-title="board.redoAria" aria-label="إعادة النقلة" data-i18n-aria="board.redoAria" disabled>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>
             <span data-i18n="board.redo">إعادة</span>
           </button>
-          <button class="tool-btn" id="resetBtn" type="button" title="وضعية البداية" aria-label="وضعية البداية">
+          <button class="tool-btn" id="resetBtn" type="button" title="العودة إلى وضعية البداية" data-i18n-title="board.resetAria" aria-label="العودة إلى وضعية البداية" data-i18n-aria="board.resetAria">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
             <span data-i18n="board.reset">البداية</span>
           </button>
-          <button class="tool-btn" id="copyFenBtn" type="button" title="نسخ FEN" aria-label="نسخ FEN">
+          <button class="tool-btn" id="copyFenBtn" type="button" title="نسخ FEN" data-i18n-title="board.copyFenAria" aria-label="نسخ FEN" data-i18n-aria="board.copyFenAria">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
             <span data-i18n="board.copyFen">FEN</span>
           </button>
-          <button class="tool-btn" id="shareBtn" type="button" title="نسخ رابط الوضعية" aria-label="نسخ رابط الوضعية">
+          <button class="tool-btn" id="shareBtn" type="button" title="نسخ رابط الوضعية" data-i18n-title="board.shareAria" aria-label="نسخ رابط الوضعية" data-i18n-aria="board.shareAria">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.8 15.4 6.9M8.6 13.2l6.8 3.9"/></svg>
             <span data-i18n="board.share">رابط</span>
           </button>
-          <button class="tool-btn" id="editToggle" type="button" aria-pressed="false" title="محرر الوضعية" aria-label="محرر الوضعية">
+          <button class="tool-btn" id="editToggle" type="button" aria-pressed="false" title="محرر الوضعية" data-i18n-title="board.editAria" aria-label="محرر الوضعية" data-i18n-aria="board.editAria">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 4 6 6L9 21H3v-6z"/><path d="m12 6 6 6"/></svg>
             <span data-i18n="board.edit">تعديل</span>
           </button>
-          <button class="tool-btn" id="savePositionBtn" type="button" title="حفظ الوضعية" aria-label="حفظ الوضعية">
+          <button class="tool-btn" id="savePositionBtn" type="button" title="حفظ الوضعية" data-i18n-title="board.saveAria" aria-label="حفظ الوضعية" data-i18n-aria="board.saveAria">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
             <span data-i18n="board.save">حفظ</span>
           </button>
@@ -124,7 +129,7 @@
             <strong data-i18n="editor.title">محرر الوضعية</strong>
             <span class="editor__hint" data-i18n="editor.hint">اختر قطعة ثم اضغط المربع</span>
           </div>
-          <div class="palette" role="group" aria-label="لوحة القطع">
+          <div class="palette" role="group" aria-label="اختيار القطعة" data-i18n-aria="editor.palette">
             <div class="palette__row" id="paletteWhite" data-color="w"></div>
             <div class="palette__row" id="paletteBlack" data-color="b"></div>
           </div>
@@ -177,15 +182,18 @@
 
         <div class="engine-banner" id="engineBanner" hidden></div>
 
-        <div class="engine-progress" id="engineProgress" hidden>
+        <div class="engine-progress" id="engineProgress" role="status" aria-live="polite" hidden>
           <div class="engine-progress__row">
             <span class="engine-progress__label" id="engineProgressLabel"></span>
             <span class="engine-progress__pct" id="engineProgressPct"></span>
           </div>
-          <div class="engine-progress__bar" aria-hidden="true">
+          <div class="engine-progress__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="تحميل المحرك" data-i18n-aria="engine.progressLabel">
             <div class="engine-progress__fill" id="engineProgressFill"></div>
           </div>
-          <span class="engine-progress__meta" id="engineProgressMeta"></span>
+          <div class="engine-progress__foot">
+            <span class="engine-progress__meta" id="engineProgressMeta"></span>
+            <button class="ghost-btn small" id="engineProgressCancel" type="button" data-i18n="engine.cancel" hidden>إلغاء التحميل</button>
+          </div>
         </div>
 
         <div class="pv-preview" id="pvPreviewBar" hidden>
@@ -220,7 +228,7 @@
           <span data-i18n="analysis.loadFen">تحميل وضعية</span>
         </div>
         <div class="fen-row">
-          <input class="text-input" id="fenInput" type="text" spellcheck="false" autocomplete="off" placeholder="FEN أو PGN" aria-label="FEN">
+          <input class="text-input" id="fenInput" type="text" spellcheck="false" autocomplete="off" placeholder="FEN أو PGN" data-i18n-ph="analysis.fenPh" aria-label="FEN أو PGN" data-i18n-aria="analysis.fenPh">
           <button class="ghost-btn" id="loadFenBtn" type="button" data-i18n="analysis.load">تحميل</button>
         </div>
         <p class="fine-print" id="fenMessage" role="status"></p>
@@ -243,7 +251,7 @@
 
         <div class="board-stage">
           <div class="board-frame">
-            <div class="board" id="puzzleBoard" role="group" aria-label="رقعة اللغز" data-flipped="false"></div>
+            <div class="board" id="puzzleBoard" role="group" aria-label="رقعة اللغز" data-i18n-aria="board.aria.puzzle" data-flipped="false"></div>
           </div>
         </div>
 
@@ -263,7 +271,7 @@
           </div>
         </div>
 
-        <div class="board-toolbar">
+        <div class="board-toolbar" role="toolbar" aria-label="أدوات الرقعة" data-i18n-aria="board.toolbar">
           <button class="tool-btn" id="puzzleHintBtn" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z"/></svg>
             <span data-i18n="puzzle.hint">تلميح</span>
@@ -337,16 +345,16 @@
 
         <div class="board-stage">
           <div class="board-frame">
-            <div class="board" id="pgnBoard" role="group" aria-label="رقعة المباراة" data-flipped="false"></div>
+            <div class="board" id="pgnBoard" role="group" aria-label="رقعة المباراة" data-i18n-aria="board.aria.pgn" data-flipped="false"></div>
           </div>
         </div>
 
-        <div class="board-toolbar">
-          <button class="tool-btn" id="pgnStartBtn" type="button" aria-label="البداية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14L6 12z"/><path d="M5 5v14"/></svg></button>
-          <button class="tool-btn" id="pgnPrevBtn" type="button" aria-label="السابقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-          <button class="tool-btn" id="pgnNextBtn" type="button" aria-label="التالية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-          <button class="tool-btn" id="pgnEndBtn" type="button" aria-label="النهاية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l12-7z"/><path d="M19 5v14"/></svg></button>
-          <button class="tool-btn" id="pgnFlipBtn" type="button" aria-label="اقلب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h13l-3-3M21 17H8l3 3"/></svg></button>
+        <div class="board-toolbar" role="toolbar" aria-label="أدوات الرقعة" data-i18n-aria="board.toolbar">
+          <button class="tool-btn" id="pgnStartBtn" type="button" aria-label="الانتقال إلى أول نقلة" data-i18n-aria="pgn.startAria" title="أول نقلة" data-i18n-title="pgn.startAria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14L6 12z"/><path d="M5 5v14"/></svg></button>
+          <button class="tool-btn" id="pgnPrevBtn" type="button" aria-label="النقلة السابقة" data-i18n-aria="pgn.prevAria" title="السابقة" data-i18n-title="pgn.prevAria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+          <button class="tool-btn" id="pgnNextBtn" type="button" aria-label="النقلة التالية" data-i18n-aria="pgn.nextAria" title="التالية" data-i18n-title="pgn.nextAria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button class="tool-btn" id="pgnEndBtn" type="button" aria-label="الانتقال إلى آخر نقلة" data-i18n-aria="pgn.endAria" title="آخر نقلة" data-i18n-title="pgn.endAria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l12-7z"/><path d="M19 5v14"/></svg></button>
+          <button class="tool-btn" id="pgnFlipBtn" type="button" aria-label="اقلب رقعة المباراة" data-i18n-aria="pgn.flipAria" title="اقلب" data-i18n-title="pgn.flipAria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h13l-3-3M21 17H8l3 3"/></svg></button>
           <label class="tool-btn tool-btn--file" tabindex="0">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5-5 5 5M12 5v12"/></svg>
             <span data-i18n="pgn.import">استيراد</span>
@@ -366,7 +374,7 @@
             <textarea id="pgnInput" class="text-area" rows="3" spellcheck="false" placeholder='[Event "…"]&#10;1. e4 e5 2. Nf3 Nc6 …'></textarea>
           </label>
           <div class="pgn-input__actions">
-            <select class="select" id="pgnDepthSelect" aria-label="depth" title="depth">
+            <select class="select" id="pgnDepthSelect" aria-label="عمق تحليل المباراة" data-i18n-aria="pgn.depthLabel" title="عمق تحليل المباراة" data-i18n-title="pgn.depthLabel">
               <option value="10">10</option>
               <option value="12">12</option>
               <option value="14" selected>14</option>
@@ -404,7 +412,7 @@
         </div>
 
         <div class="graph-wrap">
-          <svg class="eval-graph" id="pgnGraph" viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-label="منحنى التقييم"></svg>
+          <svg class="eval-graph" id="pgnGraph" viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-label="منحنى التقييم" data-i18n-aria="pgn.graphLabel"></svg>
           <p class="graph__empty" id="pgnGraphEmpty" data-i18n="pgn.noAnalysis">شغّل التحليل لعرض الدقة والمنحنى.</p>
         </div>
 
@@ -425,7 +433,7 @@
           <p class="panel__sub" data-i18n="saved.subtitle">محفوظة في هذا المتصفح فقط — صدّرها لنقلها لجهاز آخر</p>
         </div>
         <div class="saved-actions">
-          <input class="text-input text-input--search" id="savedSearch" type="search" placeholder="بحث…" aria-label="بحث" autocomplete="off">
+          <input class="text-input text-input--search" id="savedSearch" type="search" placeholder="بحث…" data-i18n-ph="saved.searchPh" aria-label="بحث في المحفوظات" data-i18n-aria="saved.searchLabel" autocomplete="off">
           <span class="fine-print" id="savedCount"></span>
           <label class="ghost-btn file-btn" tabindex="0"><span data-i18n="saved.import">استيراد</span><input type="file" id="savedImport" accept="application/json,.json" hidden></label>
           <button class="ghost-btn" id="savedExport" type="button" data-i18n="saved.export">تصدير</button>
@@ -451,12 +459,12 @@
         </div>
         <div class="board-stage">
           <div class="board-frame">
-            <div class="board" id="openingsBoard" role="group" aria-label="رقعة الافتتاحيات" data-flipped="false"></div>
+            <div class="board" id="openingsBoard" role="group" aria-label="رقعة الافتتاحيات" data-i18n-aria="board.aria.openings" data-flipped="false"></div>
           </div>
         </div>
-        <div class="board-toolbar">
-          <button class="tool-btn" id="openingsStartBtn" type="button" aria-label="البداية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14L6 12z"/><path d="M5 5v14"/></svg></button>
-          <button class="tool-btn" id="openingsBackBtn" type="button" aria-label="تراجع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+        <div class="board-toolbar" role="toolbar" aria-label="أدوات الرقعة" data-i18n-aria="board.toolbar">
+          <button class="tool-btn" id="openingsStartBtn" type="button" aria-label="العودة إلى وضعية البداية" data-i18n-aria="board.resetAria" title="البداية" data-i18n-title="board.resetAria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14L6 12z"/><path d="M5 5v14"/></svg></button>
+          <button class="tool-btn" id="openingsBackBtn" type="button" aria-label="نقلة للخلف" data-i18n-aria="openings.backAria" title="تراجع" data-i18n-title="openings.backAria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
           <span class="fine-print" id="openingsStatus" role="status"></span>
         </div>
         <div class="opening-line" id="openingLine"></div>
@@ -471,7 +479,7 @@
         </div>
         <label class="field">
           <span data-i18n="openings.search">بحث</span>
-          <input class="text-input" id="openingSearch" type="search" autocomplete="off" placeholder="Sicilian, B90, 1.e4 c5…">
+          <input class="text-input" id="openingSearch" type="search" autocomplete="off" placeholder="Sicilian, B90, 1.e4 c5…" aria-label="بحث في الافتتاحيات" data-i18n-aria="openings.search">
         </label>
         <div class="opening-results" id="openingResults"></div>
         <div class="section-label">
@@ -488,17 +496,9 @@
   <div class="support">
     <p class="support__text" data-i18n="support.text">يعمل كل شيء في متصفحك بلا خادم أو تتبّع. إن أفادك الموقع، ادعم استمراره.</p>
     <div class="support__actions">
-      <a class="support-btn" href="https://www.patreon.com/" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="9" r="6"/><path d="M3 3v18"/></svg>
-        <span data-i18n="support.patreon">Patreon</span>
-      </a>
-      <a class="support-btn" href="https://www.buymeacoffee.com/" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 9h2.5a2.5 2.5 0 0 1 0 5H17"/><path d="M7 4v2M11 3v3M15 4v2"/></svg>
-        <span data-i18n="support.coffee">Buy me a coffee</span>
-      </a>
-      <a class="support-btn support-btn--paypal" href="https://www.paypal.com/paypalme/" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21l1.6-9h3.6a4.4 4.4 0 0 0 4.3-5H9.3L8.5 3H17a4.9 4.9 0 0 1 1 9.2 5.3 5.3 0 0 1-3.4 1H11l-.9 5z"/></svg>
-        <span data-i18n="support.paypal">تبرّع عبر PayPal</span>
+      <a class="support-btn" href="https://github.com/thimbah/midnight-board-ultimate" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-2.8 17.5c.4.1.6-.2.6-.5v-2c-2.5.5-3-1.1-3-1.1-.4-1-1-1.3-1-1.3-.8-.6.1-.6.1-.6.9.1 1.4 1 1.4 1 .8 1.4 2.1 1 2.6.8.1-.6.3-1 .6-1.3-2-.2-4.1-1-4.1-4.5 0-1 .4-1.8 1-2.4-.1-.3-.4-1.3.1-2.7 0 0 .8-.2 2.5 1a8.8 8.8 0 0 1 4.6 0c1.8-1.2 2.5-1 2.5-1 .5 1.4.2 2.4.1 2.7.6.6 1 1.4 1 2.4 0 3.5-2.1 4.3-4.1 4.5.3.3.6.9.6 1.8v2.7c0 .3.2.6.6.5A9 9 0 0 0 12 3z"/></svg>
+        <span data-i18n="support.github">مستودع المشروع على GitHub</span>
       </a>
     </div>
     <p class="support__credits" data-i18n="support.credits">محرك Stockfish 19 (GPLv3) — قواعد chess.js (BSD) — ألغاز وافتتاحيات Lichess (CC0).</p>
@@ -510,6 +510,7 @@
 <div class="modal" id="promoDialog" role="dialog" aria-modal="true" aria-labelledby="promoTitle" hidden>
   <div class="modal__card">
     <h2 class="modal__title" id="promoTitle" data-i18n="promo.title">اختر الترقية</h2>
+    <p class="modal__sub" data-i18n="promo.sub">اختر القطعة التي تريد ترقية البيدق إليها.</p>
     <div class="promo-grid" id="promoGrid"></div>
     <button class="ghost-btn" id="promoCancel" type="button" data-i18n="promo.cancel">إلغاء</button>
   </div>
@@ -517,31 +518,26 @@
 
 <!-- Settings dialog -->
 <div class="modal" id="settingsDialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
-  <div class="modal__card">
+  <div class="modal__card" role="document">
     <h2 class="modal__title" id="settingsTitle" data-i18n="settings.title">الإعدادات</h2>
     <label class="switch-row">
-      <span data-i18n="settings.coords">إظهار الإحداثيات</span>
-      <input type="checkbox" id="settingCoords" checked>
-    </label>
-    <label class="switch-row">
       <span data-i18n="settings.auto">تحليل تلقائي بعد كل نقلة</span>
-      <input type="checkbox" id="settingAuto">
+      <input type="checkbox" id="settingAuto" aria-describedby="hintAuto">
     </label>
+    <p class="setting-hint" id="hintAuto" data-i18n="settings.auto.hint">عند التفعيل يحلّل المحرك كل نقلة تلقائياً. معطّل افتراضياً لتوفير موارد الجهاز؛ يمكنك دائماً الضغط على «حلّل الوضعية».</p>
     <label class="switch-row">
-      <span data-i18n="settings.arrows">أسهم أفضل النقلات</span>
-      <input type="checkbox" id="settingArrows" checked>
+      <span data-i18n="settings.engine">محرك التحليل</span>
+      <select class="select" id="settingEngine" aria-describedby="engineInfo threadsNote">
+        <option value="auto" data-i18n="settings.engineAuto">تلقائي — يجرّب Full أولاً ثم Lite</option>
+        <option value="full" data-i18n="settings.engineFull">Full — أقوى تحليل · تنزيل نحو 95 ميغابايت</option>
+        <option value="lite" data-i18n="settings.engineLite">Lite — أسرع تحميلاً · تنزيل نحو 2 ميغابايت</option>
+      </select>
     </label>
-    <label class="switch-row">
-      <span data-i18n="settings.animate">حركات انتقالية</span>
-      <input type="checkbox" id="settingAnimate" checked>
-    </label>
-    <label class="switch-row">
-      <span data-i18n="settings.tablebase">قاعدة نهايات اللعب (عن بُعد، اختيارية)</span>
-      <input type="checkbox" id="settingTablebase">
-    </label>
+    <p class="fine-print" id="engineInfo" data-i18n="settings.engineInfo.auto">تلقائي: يجرّب Full (نحو 95 ميغابايت)، وإن تعذّر تشغيله ينتقل تلقائياً إلى Lite (نحو 2 ميغابايت). لا يبدأ التنزيل قبل أول طلب تحليل.</p>
+    <p class="setting-hint" id="threadsNote" data-i18n="settings.threadsNote">المحرك يعمل بخيط واحد (Threads = 1) في نسخة المتصفح لضمان الاستقرار.</p>
     <label class="switch-row">
       <span data-i18n="settings.depth">عمق التحليل الافتراضي</span>
-      <select class="select" id="settingDepth">
+      <select class="select" id="settingDepth" aria-describedby="hintDepth">
         <option value="10">10</option>
         <option value="12">12</option>
         <option value="14">14</option>
@@ -553,9 +549,10 @@
         <option value="26">26</option>
       </select>
     </label>
+    <p class="setting-hint" id="hintDepth" data-i18n="settings.depth.hint">العمق: عدد النقلات التي يحسبها المحرك مسبقاً. 14 متوازن؛ القيم الأعلى أدق وأبطأ.</p>
     <label class="switch-row">
       <span data-i18n="settings.multipv">عدد الخطوط في كل بحث</span>
-      <select class="select" id="settingMultipv">
+      <select class="select" id="settingMultipv" aria-describedby="hintMultipv">
         <option value="1">1</option>
         <option value="2">2</option>
         <option value="3">3</option>
@@ -563,9 +560,10 @@
         <option value="5">5</option>
       </select>
     </label>
+    <p class="setting-hint" id="hintMultipv" data-i18n="settings.multipv.hint">عدد الخطوط: كم اقتراحاً بديلاً يعرض المحرك لكل وضعية.</p>
     <label class="switch-row">
       <span data-i18n="settings.movetime">حدّ زمن البحث (مللي ثانية، 0 = بلا حد)</span>
-      <select class="select" id="settingMovetime">
+      <select class="select" id="settingMovetime" aria-describedby="hintMovetime">
         <option value="0">0</option>
         <option value="500">500</option>
         <option value="1000">1000</option>
@@ -575,9 +573,10 @@
         <option value="30000">30000</option>
       </select>
     </label>
+    <p class="setting-hint" id="hintMovetime" data-i18n="settings.movetime.hint">الحد الزمني: أقصى مدة للبحث. 0 تعني الاعتماد على العمق فقط.</p>
     <label class="switch-row">
       <span data-i18n="settings.hash">ذاكرة المحرك (ميجابايت)</span>
-      <select class="select" id="settingHash">
+      <select class="select" id="settingHash" aria-describedby="hintHash">
         <option value="16">16</option>
         <option value="32">32</option>
         <option value="64">64</option>
@@ -585,19 +584,33 @@
         <option value="256">256</option>
       </select>
     </label>
+    <p class="setting-hint" id="hintHash" data-i18n="settings.hash.hint">ذاكرة المحرك: مساحة مؤقتة للتحليل. الأكبر أسرع قليلاً وتستهلك ذاكرة أكثر.</p>
     <label class="switch-row">
-      <span data-i18n="settings.engine">محرك التحليل</span>
-      <select class="select" id="settingEngine">
-        <option value="auto" data-i18n="settings.engine.auto">تلقائي (Full ثم Lite)</option>
-        <option value="full" data-i18n="settings.engine.full">Full (NNUE — الأقوى)</option>
-        <option value="lite" data-i18n="settings.engine.lite">Lite (الأخف)</option>
-      </select>
+      <span data-i18n="settings.coords">إظهار الإحداثيات</span>
+      <input type="checkbox" id="settingCoords" checked aria-describedby="hintCoords">
     </label>
-    <p class="fine-print" id="engineInfo" data-i18n="settings.engine.hint">يُحمَّل المحرك عند أول تحليل فقط ويبقى جاهزاً خلال الجلسة. بنية Full تشمل شبكة NNUE (~95 ميغابايت عند أول تحميل).</p>
+    <p class="setting-hint" id="hintCoords" data-i18n="settings.coords.hint">يعرض أسماء المربعات (a–h و1–8) حول الرقعة.</p>
+    <label class="switch-row">
+      <span data-i18n="settings.arrows">أسهم أفضل النقلات</span>
+      <input type="checkbox" id="settingArrows" checked aria-describedby="hintArrows">
+    </label>
+    <p class="setting-hint" id="hintArrows" data-i18n="settings.arrows.hint">يرسم سهماً لأفضل نقلة يقترحها المحرك.</p>
+    <label class="switch-row">
+      <span data-i18n="settings.animate">حركات انتقالية</span>
+      <input type="checkbox" id="settingAnimate" checked aria-describedby="hintAnimate">
+    </label>
+    <p class="setting-hint" id="hintAnimate" data-i18n="settings.animate.hint">يحرّك القطع بسلاسة عند نقلها.</p>
+    <label class="switch-row">
+      <span data-i18n="settings.tablebase">قاعدة نهايات اللعب (عن بُعد، اختيارية)</span>
+      <input type="checkbox" id="settingTablebase" aria-describedby="hintTablebase">
+    </label>
+    <p class="setting-hint" id="hintTablebase" data-i18n="settings.tablebase.hint">يسأل قاعدة Lichess عن النتائج الدقيقة عند بقاء 7 قطع أو أقل.</p>
     <p class="fine-print" id="storageInfo"></p>
     <p class="fine-print" data-i18n="settings.note">تُحفظ الإعدادات في هذا المتصفح.</p>
-    <button class="ghost-btn" id="settingsReset" type="button" data-i18n="settings.reset">استعادة الافتراضيات</button>
-    <button class="primary-btn" id="settingsClose" type="button" data-i18n="settings.close">تم</button>
+    <div class="modal__actions">
+      <button class="ghost-btn" id="settingsReset" type="button" data-i18n="settings.reset">استعادة الافتراضيات</button>
+      <button class="primary-btn" id="settingsClose" type="button" data-i18n="settings.close">تم</button>
+    </div>
   </div>
 </div>
 
