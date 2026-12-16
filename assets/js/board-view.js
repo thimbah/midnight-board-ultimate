@@ -364,11 +364,12 @@ export class BoardView {
   }
 
   setArrows(arrows = []) {
-    this.arrows = arrows.filter((a) => a && a.from && a.to);
+    this.arrows = arrows.filter((a) => a && a.from && a.to && a.from !== a.to);
     const existing = this.root.querySelector(":scope > .board__arrows");
     if (existing) existing.remove();
     if (!this.arrows.length) return;
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("class", "board__arrows");
     svg.setAttribute("viewBox", "0 0 8 8");
     svg.setAttribute("aria-hidden", "true");
@@ -380,35 +381,84 @@ export class BoardView {
       return { x: x + 0.5, y: y + 0.5 };
     };
     const colors = { gold: "#e2c16d", blue: "#7fb2ff", green: "#7fd18b", red: "#ff8a8a" };
-    this.arrows.forEach((arrow, i) => {
+    const f = (n) => n.toFixed(3);
+    this.arrows.forEach((arrow) => {
       const from = pct(arrow.from);
       const to = pct(arrow.to);
-      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-      line.setAttribute("x1", from.x);
-      line.setAttribute("y1", from.y);
-      line.setAttribute("x2", to.x);
-      line.setAttribute("y2", to.y);
-      line.setAttribute("stroke", colors[arrow.color] || colors.gold);
-      line.setAttribute("stroke-width", arrow.width || 0.14);
-      line.setAttribute("stroke-linecap", "round");
-      line.setAttribute("opacity", arrow.opacity || 0.9);
-      line.setAttribute("marker-end", `url(#arrowhead-${i})`);
-      const marker = document.createElementNS("http://www.w3.org/2000/svg", "marker");
-      marker.setAttribute("id", `arrowhead-${i}`);
-      marker.setAttribute("markerWidth", "2.6");
-      marker.setAttribute("markerHeight", "2.6");
-      marker.setAttribute("refX", "2.1");
-      marker.setAttribute("refY", "1.5");
-      marker.setAttribute("orient", "auto");
-      const head = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      head.setAttribute("d", "M0,0 L0,3 L2.2,1.5 z");
-      head.setAttribute("fill", colors[arrow.color] || colors.gold);
-      marker.appendChild(head);
-      const defs = svg.querySelector("defs") || svg.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "defs"));
-      defs.appendChild(marker);
-      svg.appendChild(line);
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      const len = Math.hypot(dx, dy);
+      if (len < 0.01) return;
+      const ux = dx / len;
+      const uy = dy / len;
+      const px = -uy;
+      const py = ux;
+      const color = colors[arrow.color] || arrow.color || colors.gold;
+      const width = arrow.width || 0.16;
+      const opacity = arrow.opacity || 0.92;
+      const headLen = Math.min(0.48, Math.max(0.36, len * 0.32));
+      const headHalf = Math.max(0.2, width * 1.15);
+      const startIn = Math.min(0.32, len * 0.22);
+      const endIn = Math.min(0.26, len * 0.2);
+      const sx = from.x + ux * startIn;
+      const sy = from.y + uy * startIn;
+      const tipX = to.x - ux * endIn;
+      const tipY = to.y - uy * endIn;
+      const baseX = tipX - ux * headLen;
+      const baseY = tipY - uy * headLen;
+      const shaftEndX = baseX + ux * 0.05;
+      const shaftEndY = baseY + uy * 0.05;
+      const points = [
+        `${f(tipX)},${f(tipY)}`,
+        `${f(baseX + px * headHalf)},${f(baseY + py * headHalf)}`,
+        `${f(baseX - px * headHalf)},${f(baseY - py * headHalf)}`
+      ].join(" ");
+
+      const g = document.createElementNS(NS, "g");
+      g.setAttribute("class", "board-arrow");
+      g.setAttribute("data-from", arrow.from);
+      g.setAttribute("data-to", arrow.to);
+      g.style.setProperty("--arrow-opacity", String(opacity));
+
+      const shadow = document.createElementNS(NS, "g");
+      shadow.setAttribute("class", "board-arrow__shadow");
+      shadow.setAttribute("transform", "translate(0.035 0.05)");
+      const shShaft = document.createElementNS(NS, "line");
+      shShaft.setAttribute("x1", f(sx));
+      shShaft.setAttribute("y1", f(sy));
+      shShaft.setAttribute("x2", f(shaftEndX));
+      shShaft.setAttribute("y2", f(shaftEndY));
+      shShaft.setAttribute("stroke", "#02050c");
+      shShaft.setAttribute("stroke-width", f(width + 0.09));
+      shShaft.setAttribute("stroke-linecap", "round");
+      const shHead = document.createElementNS(NS, "polygon");
+      shHead.setAttribute("points", points);
+      shHead.setAttribute("fill", "#02050c");
+      shHead.setAttribute("stroke", "#02050c");
+      shHead.setAttribute("stroke-width", "0.03");
+      shHead.setAttribute("stroke-linejoin", "round");
+      shadow.append(shShaft, shHead);
+
+      const shaft = document.createElementNS(NS, "line");
+      shaft.setAttribute("x1", f(sx));
+      shaft.setAttribute("y1", f(sy));
+      shaft.setAttribute("x2", f(shaftEndX));
+      shaft.setAttribute("y2", f(shaftEndY));
+      shaft.setAttribute("stroke", color);
+      shaft.setAttribute("stroke-width", f(width));
+      shaft.setAttribute("stroke-linecap", "round");
+
+      const head = document.createElementNS(NS, "polygon");
+      head.setAttribute("points", points);
+      head.setAttribute("fill", color);
+      head.setAttribute("stroke", color);
+      head.setAttribute("stroke-width", "0.025");
+      head.setAttribute("stroke-linejoin", "round");
+
+      g.append(shadow, shaft, head);
+      svg.appendChild(g);
     });
-    this.root.appendChild(svg);
+    if (svg.childNodes.length) this.root.appendChild(svg);
   }
 
   setLastMove(move) {

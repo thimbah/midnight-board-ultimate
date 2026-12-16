@@ -456,6 +456,21 @@
 .stat__value { font-family: var(--sans); font-weight: 700; font-size: 22px; color: var(--gold-strong); }
 .stat__label { font-size: 11px; }
 .puzzle-status { border-radius: 13px; padding: 12px 15px; font-weight: 500; }
+.puzzle-brief {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  margin-top: 10px;
+}
+.puzzle-brief__item {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 10px 12px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(228, 192, 125, 0.16);
+}
+.puzzle-brief__label { font-size: 11px; color: var(--muted); letter-spacing: 0.02em; }
+.puzzle-brief__value { font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.45; }
+.puzzle-brief__value--accent { color: var(--gold-strong); }
+[data-theme="light"] .puzzle-brief__item { background: rgba(255, 255, 255, 0.55); border-color: rgba(120, 88, 40, 0.16); }
+@media (max-width: 480px) { .puzzle-brief { grid-template-columns: 1fr; } }
 .progress__fill, .progress > i { background: linear-gradient(90deg, #b48b48, #f8e0ab); }
 .chip {
   padding: 5px 11px; background: rgba(255, 255, 255, 0.045);

@@ -552,6 +552,22 @@ $("#langBtn").addEventListener("click", () => {
 
 /* ── boot ─────────────────────────────────────────────── */
 
+/* Engine cache (sw.js): the first engine download fills Cache Storage and
+   later visits start Stockfish from there. Best-effort — a browser without
+   service workers simply keeps downloading as before. */
+function registerEngineCache() {
+  if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
+  try {
+    const root = new URL("../../", import.meta.url);
+    navigator.serviceWorker.register(new URL("sw.js", root), { scope: root.pathname })
+      .then(() => {
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      })
+      .catch(() => {});
+  } catch (_) { /* ignore */ }
+}
+registerEngineCache();
+
 applyTheme(settings.theme);
 applyLang(settings.lang);
 applySettings();

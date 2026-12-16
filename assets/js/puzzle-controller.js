@@ -131,6 +131,8 @@ export function createPuzzleView() {
     badge: $("#puzzleDailyBadge"),
     sub: $("#puzzleSub"),
     meta: $("#puzzleMeta"),
+    goal: $("#puzzleGoal"),
+    moveProgress: $("#puzzleMoveProgress"),
     link: $("#puzzleLink"),
     themes: $("#puzzleThemes"),
     progress: $("#puzzleProgress"),
@@ -138,6 +140,7 @@ export function createPuzzleView() {
     theme: $("#puzzleThemeSelect"),
     hint: $("#puzzleHintBtn"),
     solution: $("#puzzleSolutionBtn"),
+    solutionText: $("#puzzleSolutionBtn span"),
     retry: $("#puzzleRetryBtn"),
     next: $("#puzzleNextBtn"),
     rating: $("#puzzleRatingBadge"),
@@ -171,6 +174,9 @@ export function createPuzzleView() {
     lastMove: null,
     playerColor: "w",
     playing: false,
+    revealing: false,
+    revealed: false,
+    playback: 0,
     isDaily: false,
     stats: read(STATS_KEY, { solved: 0, attempted: 0, streak: 0, best: 0, rating: 1500, history: {} })
   };
@@ -179,6 +185,53 @@ export function createPuzzleView() {
     if (els.statusText) els.statusText.textContent = text;
     if (els.status) els.status.dataset.state = key || "solving";
   };
+
+  function playerMoveCount(puzzle) {
+    const plies = puzzle && Array.isArray(puzzle.moves) ? puzzle.moves.length : 0;
+    return Math.max(1, Math.ceil(Math.max(0, plies - 1) / 2));
+  }
+
+  function mateThemeOf(puzzle) {
+    return (puzzle && Array.isArray(puzzle.themes) ? puzzle.themes : []).find((theme) => /^mateIn\d+$/.test(theme)) || null;
+  }
+
+  function moveCountWords(count) {
+    if (getLang() === "ar") {
+      if (count === 1) return "نقلة واحدة";
+      if (count === 2) return "نقلتين";
+      if (count >= 3 && count <= 10) return `${count} نقلات`;
+      return `${count} نقلة`;
+    }
+    return count === 1 ? "1 move" : `${count} moves`;
+  }
+
+  function setSolutionButton(key) {
+    if (!els.solutionText) return;
+    els.solutionText.dataset.i18n = key;
+    els.solutionText.textContent = t(key);
+  }
+
+  function updateProgress() {
+    if (!els.moveProgress) return;
+    if (!state.puzzle) { els.moveProgress.textContent = "—"; return; }
+    const total = playerMoveCount(state.puzzle);
+    if (state.solved) {
+      els.moveProgress.textContent = state.revealed ? t("puzzle.solutionComplete") : t("puzzle.progressDone");
+      return;
+    }
+    const completed = Math.min(total, Math.floor((state.step || 0) / 2));
+    els.moveProgress.textContent = t("puzzle.moveProgress", { current: Math.min(total, completed + 1), total });
+  }
+
+  function renderBrief() {
+    if (!state.puzzle) return;
+    if (els.goal) {
+      const mate = mateThemeOf(state.puzzle);
+      els.goal.textContent = mate ? themeName(mate) : t("puzzle.goalSolve", { moves: moveCountWords(playerMoveCount(state.puzzle)) });
+      els.goal.classList.toggle("puzzle-brief__value--accent", Boolean(mate));
+    }
+    updateProgress();
+  }
 
   function saveStats() {
     state.stats.attempted = state.stats.attempted || 0;
@@ -297,6 +350,7 @@ export function createPuzzleView() {
     state.step += 1;
     state.selected = null;
     renderBoard();
+    updateProgress();
     if (state.game.isCheckmate()) return finish(true);
     if (state.game.isDraw() || state.game.isStalemate()) {
       /* A drawn result when the solution expects more moves is a failure of
@@ -344,6 +398,7 @@ export function createPuzzleView() {
     }
     state.playing = false;
     renderBoard();
+    updateProgress();
     if (!state.puzzle.moves[state.step]) return finish(true);
     if (state.game.isCheckmate()) return finish(true);
     setStatus(t("puzzle.yourTurn"), "solving");
@@ -352,6 +407,8 @@ export function createPuzzleView() {
   function finish(success) {
     state.solved = success;
     state.playing = false;
+    state.revealing = false;
+    state.revealed = false;
     recordAttempt(success);
     if (success) {
       setStatus(t("puzzle.correct"), "solved");
@@ -363,6 +420,7 @@ export function createPuzzleView() {
     if (state.puzzle && state.puzzle.url && els.link) {
       els.link.href = state.puzzle.url;
     }
+    updateProgress();
   }
 
   function recordAttempt(success) {
@@ -408,10 +466,13 @@ export function createPuzzleView() {
     state.puzzle = puzzle;
     state.step = 0;
     state.selected = null;
+    state.playback += 1;
     state.solved = false;
     state.failed = false;
     state.hintUsed = false;
     state.playing = false;
+    state.revealing = false;
+    state.revealed = false;
     state.lastMove = null;
     state.isDaily = daily === true;
     board.setSolution([]);
@@ -430,9 +491,13 @@ export function createPuzzleView() {
     board.setOrientation(state.playerColor === "b" ? "b" : "w");
     renderBoard();
     renderPuzzleMeta(puzzle, daily);
+    renderBrief();
     setStatus(t("puzzle.ready"), "solving");
     if (els.hint) els.hint.disabled = false;
-    if (els.solution) els.solution.disabled = false;
+    if (els.solution) {
+      els.solution.disabled = false;
+      setSolutionButton("puzzle.showSolution");
+    }
     return true;
   }
 
@@ -485,7 +550,7 @@ export function createPuzzleView() {
   }
 
   function hint() {
-    if (!state.puzzle || state.solved) return;
+    if (!state.puzzle || state.solved || state.playing) return;
     const uci = state.puzzle.moves[state.step];
     if (!uci) return;
     state.hintUsed = true;
@@ -494,32 +559,85 @@ export function createPuzzleView() {
     setTimeout(() => board.setHint([]), 2400);
   }
 
+  const SOLUTION_FIRST_MS = 450;
+  const SOLUTION_PLY_MS = 1100;
+
+  function stopSolution() {
+    if (!state.revealing) return;
+    state.playback += 1;
+    state.playing = false;
+    state.revealing = false;
+    state.revealed = true;
+    state.solved = true;
+    state.selected = null;
+    board.setSelection(null, []);
+    board.setSolution([]);
+    if (els.solution) {
+      els.solution.disabled = true;
+      setSolutionButton("puzzle.showSolution");
+    }
+    setStatus(t("puzzle.solutionStopped"), "solving");
+    updateProgress();
+  }
+
   async function showSolution() {
-    if (!state.puzzle || state.playing) return;
+    if (!state.puzzle) return;
+    if (state.revealing) { stopSolution(); return; }
+    if (state.playing || state.revealed) return;
+    const puzzle = state.puzzle;
+    const token = (state.playback += 1);
     state.playing = true;
+    state.revealing = true;
     state.hintUsed = true;
-    const fen = state.puzzle.fen;
-    const game = new Chess(canonicalFen(fen));
-    const squares = state.puzzle.moves.map((uci) => uci.slice(2, 4));
-    board.setSolution(squares);
-    for (const uci of state.puzzle.moves) {
-      const move = uciToMove(game, uci);
+    state.selected = null;
+    board.setSelection(null, []);
+    board.setHint([]);
+    if (els.solution) setSolutionButton("puzzle.stopSolution");
+    const game = new Chess(canonicalFen(puzzle.fen));
+    const moves = puzzle.moves || [];
+    const total = moves.length;
+    state.game = new Chess(game.fen());
+    state.lastMove = null;
+    board.setSolution([]);
+    renderBoard();
+    setStatus(t("puzzle.showingSolution"), "solving");
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    await wait(SOLUTION_FIRST_MS);
+    if (token !== state.playback) return;
+    for (let i = 0; i < total; i += 1) {
+      if (token !== state.playback) return;
+      const move = uciToMove(game, moves[i]);
       if (!move) break;
       const applied = game.move({ from: move.from, to: move.to, promotion: move.promotion });
+      if (!applied) break;
       state.game = new Chess(game.fen());
-      state.lastMove = applied ? { from: applied.from, to: applied.to } : null;
+      state.lastMove = { from: applied.from, to: applied.to };
+      state.step = i + 1;
       renderBoard();
-      setStatus(t("puzzle.showingSolution"), "solving");
-      await new Promise((resolve) => setTimeout(resolve, 380));
+      board.setSolution([applied.from, applied.to]);
+      setStatus(t("puzzle.solutionStep", { index: i + 1, total, move: applied.san || moves[i] }), "solving");
+      updateProgress();
+      if (i < total - 1) {
+        await wait(SOLUTION_PLY_MS);
+        if (token !== state.playback) return;
+      }
     }
+    if (token !== state.playback) return;
+    state.playback += 1;
     state.playing = false;
+    state.revealing = false;
+    state.revealed = true;
     state.solved = true;
     /* Revealing the solution is not an attempt: it must not change the rating,
        the streak or the accuracy history. */
-    state.step = state.puzzle.moves.length;
+    state.step = total;
+    board.setSolution([]);
     setStatus(t("puzzle.solutionShown"), "solving");
-    if (els.solution) els.solution.disabled = true;
-    setTimeout(() => board.setSolution([]), 1600);
+    if (els.solution) {
+      els.solution.disabled = true;
+      setSolutionButton("puzzle.showSolution");
+    }
+    updateProgress();
   }
 
   function retry() {

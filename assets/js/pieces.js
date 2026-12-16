@@ -32,8 +32,20 @@ const DETAIL = {
 };
 
 const SKIN = {
-  w: { fill: "url(#mbWhiteFill)", stroke: "#1b2333", detail: "rgba(27,35,51,.6)" },
-  b: { fill: "url(#mbBlackFill)", stroke: "#04070d", detail: "rgba(240,232,214,.55)" }
+  w: {
+    fill: "url(#mbWhiteFill)",
+    stroke: "#0b111d",
+    detail: "rgba(11,17,29,.66)",
+    strokeWidth: 1.9,
+    rim: ""
+  },
+  b: {
+    fill: "url(#mbBlackFill)",
+    stroke: "#01030a",
+    detail: "rgba(250,231,190,.8)",
+    strokeWidth: 1.9,
+    rim: "rgba(246,221,166,.58)"
+  }
 };
 
 let defsReady = false;
@@ -44,10 +56,10 @@ export function ensurePieceDefs() {
   holder.innerHTML = `<svg id="mbPieceDefs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
     <defs>
       <linearGradient id="mbWhiteFill" x1="0" y1="0" x2="0.35" y2="1">
-        <stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#f8f3e8"/><stop offset="1" stop-color="#e6dbc5"/>
+        <stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#fdfaf2"/><stop offset="1" stop-color="#e9dec7"/>
       </linearGradient>
       <linearGradient id="mbBlackFill" x1="0" y1="0" x2="0.35" y2="1">
-        <stop offset="0" stop-color="#5a6980"/><stop offset="0.45" stop-color="#2c374b"/><stop offset="1" stop-color="#0c111c"/>
+        <stop offset="0" stop-color="#2f384b"/><stop offset="0.45" stop-color="#121723"/><stop offset="1" stop-color="#03050b"/>
       </linearGradient>
     </defs>
   </svg>`;
@@ -70,10 +82,10 @@ export function pieceSVG(ch) {
     if (d.dot) detailMarkup += `<path d="${d.d}" fill="${skin.detail}" stroke="none"/>`;
     else detailMarkup += `<path d="${d.d}" fill="none" stroke="${skin.detail}" stroke-width="${d.width || 1.1}"/>`;
   }
-  return `<svg viewBox="0 0 45 45" aria-hidden="true" focusable="false">
+  return `<svg class="mb-piece mb-piece--${white ? "w" : "b"}" viewBox="0 0 45 45" aria-hidden="true" focusable="false">
     <g transform="translate(22.5 0) scale(1.12 1) translate(-22.5 0)">
-      <path d="${paths}" fill="${skin.fill}" stroke="${skin.stroke}" stroke-width="1.7" stroke-linejoin="round" paint-order="stroke"/>
-      ${white ? "" : `<path d="${paths}" fill="none" stroke="rgba(235,225,205,.34)" stroke-width="0.6" stroke-linejoin="round" pointer-events="none"/>`}
+      <path d="${paths}" fill="${skin.fill}" stroke="${skin.stroke}" stroke-width="${skin.strokeWidth}" stroke-linejoin="round" paint-order="stroke"/>
+      ${skin.rim ? `<path d="${paths}" fill="none" stroke="${skin.rim}" stroke-width="0.75" stroke-linejoin="round" pointer-events="none"/>` : ""}
       ${detailMarkup}
     </g>
   </svg>`;
