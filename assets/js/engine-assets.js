@@ -1,8 +1,8 @@
 /* Pinned Stockfish builds shipped by Midnight Board.
  *
  * Every file is identified by its exact byte length and SHA-256 digest from
- * the published stockfish@19.0.2 npm package (the same bits as the jsDelivr
- * CDN URL below). The loader refuses any response that does not match both,
+ * the published stockfish@19.0.2 npm package (the same bits served by the
+ * unpkg CDN URL below). The loader refuses any response that does not match both,
  * so a CDN mirror or proxy can never swap a different engine build in.
  *
  * The local copies under assets/engines/ are the offline fallback used when
@@ -11,7 +11,7 @@
 export const ENGINE_VERSION = "19.0.2";
 export const ENGINE_CACHE_PREFIX = "midnight-engine-";
 export const ENGINE_CACHE_NAME = `${ENGINE_CACHE_PREFIX}stockfish-${ENGINE_VERSION}-v1`;
-export const CDN_BASE = `https://cdn.jsdelivr.net/npm/stockfish@${ENGINE_VERSION}/bin/`;
+export const CDN_BASE = `https://unpkg.com/stockfish@${ENGINE_VERSION}/bin/`;
 
 const here = (relativePath) => new URL(relativePath, import.meta.url).href;
 const cdn = (fileName) => `${CDN_BASE}${fileName}`;

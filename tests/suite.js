@@ -1399,11 +1399,14 @@ group("engine-progress", () => {
    corruption rejection, CDN fallback and cancellation. Uses the real browser
    Cache Storage API and the real loader module. */
 group("engine-assets", () => {
+  const hasCacheStorage = typeof globalThis.caches !== "undefined" &&
+    typeof globalThis.caches.open === "function";
+
   test("manifest pins Stockfish 19.0.2 HTTPS CDN files matching local bytes", async () => {
     const { ENGINE_VERSION, ENGINE_BUILDS, CDN_BASE } = await import("../assets/js/engine-assets.js");
     const { sha256Hex } = await import("../assets/js/engine-loader.js");
     eq(ENGINE_VERSION, "19.0.2", "pinned engine version");
-    ok(CDN_BASE.startsWith("https://cdn.jsdelivr.net/npm/stockfish@19.0.2/"), "HTTPS pinned CDN");
+    ok(CDN_BASE.startsWith("https://unpkg.com/stockfish@19.0.2/"), "HTTPS pinned CDN");
     for (const [id, build] of Object.entries(ENGINE_BUILDS)) {
       ok(build.singleThreaded === true, `${id} is single-threaded`);
       for (const file of build.files) {
@@ -1456,7 +1459,7 @@ group("engine-assets", () => {
     eq(offline.sources.wasm.source, "cache", "wasm source cache");
     ok(offline.wasmUrl.startsWith("blob:"), "offline Blob URL ready");
     offline.revoke();
-  }, { timeout: 30000 });
+  }, { timeout: 30000, skip: !hasCacheStorage });
 
   test("loader rejects corrupt bytes and never caches a partial or invalid file", async () => {
     const { ENGINE_BUILDS, ENGINE_CACHE_NAME } = await import("../assets/js/engine-assets.js");
@@ -1466,7 +1469,7 @@ group("engine-assets", () => {
     let err = null;
     try {
       await loadEngineBuild("lite", {
-        sources: () => [{ url: "https://cdn.jsdelivr.net/corrupt", kind: "cdn" }],
+        sources: () => [{ url: "https://unpkg.com/corrupt", kind: "cdn" }],
         fetch: async () => new Response(new Uint8Array(lite.files[0].bytes), { status: 200 })
       });
     } catch (e) { err = e; }
@@ -1474,7 +1477,7 @@ group("engine-assets", () => {
     const cache = await caches.open(ENGINE_CACHE_NAME);
     eq(await cache.match(lite.files[0].local, { ignoreVary: true }), undefined, "corrupt script not cached");
     eq(await cache.match(lite.files[1].local, { ignoreVary: true }), undefined, "no wasm partial cached");
-  }, { timeout: 20000 });
+  }, { timeout: 20000, skip: !hasCacheStorage });
 
   test("loader falls back from CDN failure to verified local copy", async () => {
     const { ENGINE_BUILDS, ENGINE_CACHE_NAME } = await import("../assets/js/engine-assets.js");
@@ -1486,19 +1489,19 @@ group("engine-assets", () => {
     const res = await loadEngineBuild("lite", {
       fetch: async (url, init) => {
         seen.push(url);
-        if (url.includes("cdn.jsdelivr.net")) return new Response("blocked", { status: 503 });
+        if (url.includes("unpkg.com")) return new Response("blocked", { status: 503 });
         return fetch(url, init);
       },
       onProgress: (p) => progress.push(p)
     });
-    ok(seen.some((u) => u.includes("cdn.jsdelivr.net/npm/stockfish@19.0.2/")), "pinned CDN tried first");
+    ok(seen.some((u) => u.includes("unpkg.com/stockfish@19.0.2/")), "pinned CDN tried first");
     ok(seen.some((u) => u.includes("/assets/engines/")), "local fallback tried after CDN failure");
     eq(res.sources.script.source, "local", "script came from local fallback");
     eq(res.sources.wasm.source, "local", "wasm came from local fallback");
     ok(progress.some((p) => p.phase === "downloading" && p.total === total), "real total bytes reported");
     ok(progress.every((p) => p.engine === "lite"), "progress stays on lite");
     res.revoke();
-  }, { timeout: 30000 });
+  }, { timeout: 30000, skip: !hasCacheStorage });
 
   test("cancelling a download aborts fetch, rejects cancelled and caches nothing", async () => {
     const { ENGINE_BUILDS, ENGINE_CACHE_NAME } = await import("../assets/js/engine-assets.js");
@@ -1524,7 +1527,7 @@ group("engine-assets", () => {
     eq(err && err.code, "cancelled", "rejected with cancelled");
     const cache = await caches.open(ENGINE_CACHE_NAME);
     eq(await cache.match(ENGINE_BUILDS.lite.files[0].local, { ignoreVary: true }), undefined, "nothing cached");
-  }, { timeout: 20000 });
+  }, { timeout: 20000, skip: !hasCacheStorage });
 
   test("pruning removes only old engine caches, keeping app cache and user data", async () => {
     const { ENGINE_CACHE_NAME } = await import("../assets/js/engine-assets.js");
@@ -1541,7 +1544,7 @@ group("engine-assets", () => {
     eq(localStorage.getItem("midnight-test-keep"), "keep", "user data kept");
     localStorage.removeItem("midnight-test-keep");
     await caches.delete("midnight-app-v2");
-  });
+  }, { skip: !hasCacheStorage });
 
   test("default engine choice is Lite and render rejects unverified assets", async () => {
     const { EngineManager } = await import("../assets/js/engine-manager.js");
@@ -1588,6 +1591,117 @@ group("engine-assets", () => {
     } finally { engine.quit(); }
   });
 
+  test("sha256 fallback matches Web Crypto when crypto.subtle is unavailable", async () => {
+    const { sha256Hex } = await import("../assets/js/engine-loader.js");
+    const enc = new TextEncoder();
+    eq(await sha256Hex(enc.encode("abc").buffer, {}),
+      "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "abc vector without subtle");
+    eq(await sha256Hex(new ArrayBuffer(0), null),
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "empty vector without subtle");
+    const sample = enc.encode("Midnight Board").buffer;
+    eq(await sha256Hex(sample, {}), await sha256Hex(sample), "fallback digest equals Web Crypto");
+  });
+
+  test("loader verifies integrity without crypto.subtle and rejects corruption", async () => {
+    const { loadEngineBuild, sha256Hex } = await import("../assets/js/engine-loader.js");
+    const { ENGINE_CACHE_NAME } = await import("../assets/js/engine-assets.js");
+    await caches.delete(ENGINE_CACHE_NAME);
+    const okResult = await loadEngineBuild("lite", {
+      crypto: {},
+      sources: (file) => [{ url: file.local, kind: "local" }],
+    });
+    try {
+      eq(okResult.hashVerified, true, "verified through the JS fallback");
+    } finally {
+      okResult.revoke();
+    }
+    await caches.delete(ENGINE_CACHE_NAME);
+    let rejectCount = 0;
+    let err = null;
+    try {
+      await loadEngineBuild("lite", {
+        crypto: {},
+        fetch: async (url) => {
+          if (String(url).endsWith(".wasm")) {
+            rejectCount += 1;
+            return new Response(new Uint8Array([0, 0, 0, 0]), { status: 200 });
+          }
+          return fetch(url);
+        },
+        sources: (file) => [{ url: file.local, kind: "local" }],
+      });
+    } catch (e) { err = e; }
+    ok(err && err.code === "integrity-mismatch", `corrupt wasm rejected without subtle (${err ? err.code : "resolved"}), fetched=${rejectCount}`);
+    await caches.delete(ENGINE_CACHE_NAME);
+  }, { timeout: 30000, skip: !hasCacheStorage });
+
+  test("cache.put failure never claims the asset was cached", async () => {
+    const { loadEngineBuild } = await import("../assets/js/engine-loader.js");
+    const warnings = [];
+    const progress = [];
+    const failingCaches = {
+      keys: async () => [],
+      delete: async () => false,
+      open: async () => ({
+        match: async () => undefined,
+        put: async () => { const e = new Error("quota full"); e.name = "QuotaExceededError"; throw e; },
+      }),
+    };
+    const res = await loadEngineBuild("lite", {
+      caches: failingCaches,
+      crypto: {},
+      onCacheError: (info) => warnings.push(info),
+      onProgress: (p) => progress.push(p),
+      sources: (file) => [{ url: file.local, kind: "local" }],
+    });
+    try {
+      eq(res.hashVerified, true, "verified bytes still returned");
+      eq(res.cacheErrors.length, 2, "both cache writes reported");
+      eq(warnings.length, 2, "caller notified of each failure");
+      ok(res.cacheErrors.every((e) => e.code === "quota-exceeded"), JSON.stringify(res.cacheErrors));
+      ok(progress.some((p) => p.phase === "cache-warning" && p.cacheError), "progress carries the warning");
+      eq(res.fromCache, false, "not reported as cached");
+    } finally {
+      res.revoke();
+    }
+  }, { timeout: 30000 });
+
+  test("cancelling one shared load does not abort the other caller", async () => {
+    const { loadEngineBuild } = await import("../assets/js/engine-loader.js");
+    const { ENGINE_CACHE_NAME } = await import("../assets/js/engine-assets.js");
+    await caches.delete(ENGINE_CACHE_NAME);
+    let startedResolve;
+    const started = new Promise((resolve) => { startedResolve = resolve; });
+    let capturedSignal = null;
+    const c1 = new AbortController();
+    const first = loadEngineBuild("lite", {
+      signal: c1.signal,
+      crypto: {},
+      sources: (file) => [{ url: file.local, kind: "local" }],
+      fetch: (url, init) => {
+        capturedSignal = init && init.signal;
+        startedResolve();
+        return fetch(url, init);
+      },
+    }).catch((e) => e);
+    const second = loadEngineBuild("lite", {
+      crypto: {},
+      sources: (file) => [{ url: file.local, kind: "local" }],
+    });
+    await started;
+    c1.abort();
+    ok(capturedSignal && !capturedSignal.aborted, "shared fetch stays alive for the remaining caller");
+    const firstResult = await first;
+    eq(firstResult && firstResult.code, "cancelled", "aborted caller is cancelled");
+    const secondResult = await second;
+    try {
+      eq(secondResult.hashVerified, true, "remaining caller gets the verified engine");
+    } finally {
+      secondResult.revoke();
+    }
+    await caches.delete(ENGINE_CACHE_NAME);
+  }, { timeout: 30000, skip: !hasCacheStorage });
+
   test("service worker serves verified engine cache entries without network", async () => {
     if (!("serviceWorker" in navigator)) return;
     await navigator.serviceWorker.register("../sw.js");
@@ -1611,7 +1725,7 @@ group("engine-assets", () => {
     } finally {
       await cache.delete(testUrl);
     }
-  }, { timeout: 15000 });
+  }, { timeout: 15000, skip: !hasCacheStorage || !("serviceWorker" in navigator) });
 });
 
 /* ------------------------------------- engine lifecycle (real integration) --
@@ -1837,6 +1951,73 @@ group("i18n", () => {
     const keys = Object.keys(fs.DICT ? fs.DICT.en : {});
     if (!keys.length) return; // dictionaries are module-private: covered by the UI raw-key test
     for (const k of keys) ok(fs.DICT.ar[k] != null, `missing ar.${k}`);
+  });
+});
+
+group("release-gate", () => {
+  test("autoAnalyze defaults off for new users and keeps a saved opt-in", async () => {
+    const first = await mountApp();
+    try {
+      eq(first.win.__midnightBoard.settings.autoAnalyze, false, "new user default autoAnalyze");
+      eq(first.doc.querySelector("#settingAuto").checked, false, "settings checkbox starts unchecked");
+      eq(first.win.__midnightBoard.settings.engine, "lite", "default engine is lite");
+    } finally {
+      first.frame.remove();
+    }
+    localStorage.setItem("mb.v3.settings", JSON.stringify({ autoAnalyze: true }));
+    const second = await mountApp({ keepStorage: true });
+    try {
+      eq(second.win.__midnightBoard.settings.autoAnalyze, true, "saved opt-in preserved");
+      eq(second.doc.querySelector("#settingAuto").checked, true, "saved opt-in shown in settings");
+    } finally {
+      second.frame.remove();
+      localStorage.removeItem("mb.v3.settings");
+    }
+  }, { timeout: 20000 });
+
+  test("dialogs move focus in, trap Tab, close on Escape and restore focus", async () => {
+    const ui = await import("../assets/js/ui.js");
+    const opener = document.createElement("button");
+    opener.textContent = "open";
+    document.body.appendChild(opener);
+    const modal = document.createElement("div");
+    modal.className = "modal";
+    modal.hidden = true;
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.innerHTML = '<div class="modal__card" style="width:200px;height:100px"><button id="dgFirst">first</button><button id="dgLast">last</button></div>';
+    document.body.appendChild(modal);
+    ui.bindDialogDismiss(modal);
+    try {
+      opener.focus();
+      ui.openDialog(modal);
+      eq(modal.hidden, false, "dialog opens");
+      ok(modal.contains(document.activeElement), "focus moved inside the dialog");
+      const firstBtn = modal.querySelector("#dgFirst");
+      const lastBtn = modal.querySelector("#dgLast");
+      lastBtn.focus();
+      lastBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+      eq(document.activeElement, firstBtn, "Tab wraps last -> first");
+      firstBtn.focus();
+      firstBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true }));
+      eq(document.activeElement, lastBtn, "Shift+Tab wraps first -> last");
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      eq(modal.hidden, true, "Escape closes the dialog");
+      eq(document.activeElement, opener, "focus returns to the opener");
+    } finally {
+      modal.remove();
+      opener.remove();
+    }
+  });
+
+  test("service worker precache list contains only existing shell files", async () => {
+    const swText = await (await fetch("../sw.js")).text();
+    const paths = [...swText.matchAll(/"((?:assets\/|data\/)[^"]+|index\.html|guide\.html)"/g)].map((m) => m[1]);
+    ok(paths.length >= 20, `precache list size ${paths.length}`);
+    for (const p of paths) {
+      const res = await fetch("../" + p, { method: "HEAD" });
+      ok(res.ok, `shell file ${p} returned HTTP ${res.status}`);
+    }
   });
 });
 

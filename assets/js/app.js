@@ -13,7 +13,7 @@ const DEFAULT_SETTINGS = {
   theme: "dark",
   lang: "ar",
   coords: true,
-  autoAnalyze: true,
+  autoAnalyze: false,
   arrows: true,
   animate: true,
   tablebase: false,

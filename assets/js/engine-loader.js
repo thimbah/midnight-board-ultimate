@@ -49,10 +49,71 @@ function toHex(buffer) {
   return out;
 }
 
+const SHA256_K = new Uint32Array([
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+]);
+
+/* Pure-JS SHA-256 fallback for contexts without crypto.subtle (for example
+ * an insecure http:// origin). The digest is identical to Web Crypto's. */
+function sha256Fallback(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const bitLen = bytes.length * 8;
+  const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+  const data = new Uint8Array(paddedLen);
+  data.set(bytes);
+  data[bytes.length] = 0x80;
+  const view = new DataView(data.buffer);
+  view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+  view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+  const h = new Uint32Array([
+    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+    0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+  ]);
+  const w = new Uint32Array(64);
+  for (let off = 0; off < paddedLen; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = view.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const s0 = ((w[i - 15] >>> 7) | (w[i - 15] << 25)) ^ ((w[i - 15] >>> 18) | (w[i - 15] << 14)) ^ (w[i - 15] >>> 3);
+      const s1 = ((w[i - 2] >>> 17) | (w[i - 2] << 15)) ^ ((w[i - 2] >>> 19) | (w[i - 2] << 13)) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+    let a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+    for (let i = 0; i < 64; i++) {
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (hh + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      hh = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    h[0] = (h[0] + a) >>> 0; h[1] = (h[1] + b) >>> 0;
+    h[2] = (h[2] + c) >>> 0; h[3] = (h[3] + d) >>> 0;
+    h[4] = (h[4] + e) >>> 0; h[5] = (h[5] + f) >>> 0;
+    h[6] = (h[6] + g) >>> 0; h[7] = (h[7] + hh) >>> 0;
+  }
+  let out = "";
+  for (let i = 0; i < 8; i++) out += h[i].toString(16).padStart(8, "0");
+  return out;
+}
+
 export async function sha256Hex(buffer, cryptoImpl = globalThis.crypto) {
-  if (!cryptoImpl || !cryptoImpl.subtle || typeof cryptoImpl.subtle.digest !== "function") return null;
-  const digest = await cryptoImpl.subtle.digest("SHA-256", buffer);
-  return toHex(digest);
+  if (cryptoImpl && cryptoImpl.subtle && typeof cryptoImpl.subtle.digest === "function") {
+    try {
+      const digest = await cryptoImpl.subtle.digest("SHA-256", buffer);
+      return toHex(digest);
+    } catch (_) { /* fall through to the pure-JS implementation */ }
+  }
+  return sha256Fallback(buffer);
 }
 
 function formatBytesPerSecond(bps) {
@@ -112,8 +173,8 @@ async function readVerifiedFromCache(cache, file, cryptoImpl) {
     const buffer = await response.arrayBuffer();
     if (buffer.byteLength !== file.bytes) throw new Error("cached size mismatch");
     const hash = await sha256Hex(buffer, cryptoImpl);
-    if (hash && hash !== file.sha256) throw new Error("cached sha256 mismatch");
-    return { buffer, hash: hash || file.sha256, hashVerified: !!hash, fromCache: true };
+    if (hash !== file.sha256) throw new Error("cached sha256 mismatch");
+    return { buffer, hash, hashVerified: true, fromCache: true };
   } catch (_) {
     try { await cache.delete(file.local); } catch (__) { /* ignore */ }
     return null;
@@ -193,13 +254,13 @@ async function downloadSource(file, source, { signal, fetchImpl, cryptoImpl, tim
     }
     if (typeof onVerify === "function") onVerify();
     const hash = await sha256Hex(bytes.buffer, cryptoImpl);
-    if (hash && hash !== file.sha256) {
+    if (hash !== file.sha256) {
       throw Object.assign(new Error(`SHA-256 mismatch for ${file.name}`), { code: "integrity-mismatch" });
     }
     return {
       buffer: bytes.buffer,
-      hash: hash || file.sha256,
-      hashVerified: !!hash,
+      hash,
+      hashVerified: true,
       source: source.kind || (source.url === file.local ? "local" : "cdn"),
     };
   } catch (err) {
@@ -297,6 +358,7 @@ async function runLoad(build, signal, options) {
   await pruneOldEngineCaches({ caches: cachesApi, keep: ENGINE_CACHE_NAME });
   const cache = await openEngineCache(cachesApi);
   const results = {};
+  const cacheErrors = [];
   let cachedBytes = 0;
   let allCached = true;
 
@@ -312,7 +374,9 @@ async function runLoad(build, signal, options) {
 
   if (allCached) {
     emit("cached", total, { force: true, extra: { fromCache: true } });
-    return materialize(build, results, true);
+    const cached = materialize(build, results, true);
+    cached.cacheErrors = cacheErrors;
+    return cached;
   }
 
   let loaded = cachedBytes;
@@ -380,8 +444,8 @@ async function runLoad(build, signal, options) {
     };
 
     if (cache) {
+      const contentType = file.role === "wasm" ? "application/wasm" : "text/javascript";
       try {
-        const contentType = file.role === "wasm" ? "application/wasm" : "text/javascript";
         const body = new Blob([results[file.role].buffer], { type: contentType });
         await cache.put(file.local, new Response(body, {
           status: 200,
@@ -393,12 +457,29 @@ async function runLoad(build, signal, options) {
             "X-Midnight-Engine-Bytes": String(file.bytes),
           },
         }));
-      } catch (_) { /* storage full or denied: verified bytes still load */ }
+      } catch (err) {
+        /* Storage full or denied: the verified bytes still load this session,
+           the previous intact cache entry (if any) is left untouched, and the
+           failure is surfaced instead of being swallowed. */
+        const info = {
+          file: file.name,
+          code: err && err.name === "QuotaExceededError" ? "quota-exceeded" : "cache-write-failed",
+          message: err && err.message ? err.message : String(err),
+        };
+        cacheErrors.push(info);
+        emit("cache-warning", total, { force: true, extra: { cacheError: info } });
+        if (typeof options.onCacheError === "function") {
+          try { options.onCacheError(info); } catch (_) { /* listener errors must not break loading */ }
+        }
+        try { console.warn("[Midnight Board] could not cache engine asset:", info.message); } catch (_) { /* ignore */ }
+      }
     }
   }
 
   emit("downloading", total, { force: true, speed: false });
-  return materialize(build, results, false);
+  const loadedResult = materialize(build, results, false);
+  loadedResult.cacheErrors = cacheErrors;
+  return loadedResult;
 }
 
 export function cancelEngineLoad(buildId) {
@@ -421,38 +502,54 @@ export function loadEngineBuild(buildId, options = {}) {
   let entry = inflight.get(buildId);
   if (!entry) {
     const controller = new AbortController();
-    entry = { controller };
+    entry = { controller, subscribers: new Set() };
     inflight.set(buildId, entry);
     entry.promise = runLoad(build, controller.signal, options)
       .finally(() => {
         if (inflight.get(buildId) === entry) inflight.delete(buildId);
       });
-    entry.promise.catch(() => {});
+    entry.promise.then(
+      (value) => {
+        /* Everyone cancelled in the narrow window between verification and
+           resolution: release the blob URLs instead of leaking them. */
+        if (entry.subscribers.size === 0) {
+          try { value.revoke(); } catch (_) { /* ignore */ }
+        }
+      },
+      () => {}
+    );
   }
 
+  const subscriber = {};
+  entry.subscribers.add(subscriber);
   return new Promise((resolve, reject) => {
     let settled = false;
+    const release = () => {
+      entry.subscribers.delete(subscriber);
+      if (signal) signal.removeEventListener("abort", onAbort);
+    };
     const onAbort = () => {
       if (settled) return;
       settled = true;
-      try { entry.controller.abort(); } catch (_) { /* ignore */ }
+      release();
+      /* Only cancel the shared download when no other caller still needs it. */
+      if (entry.subscribers.size === 0) {
+        try { entry.controller.abort(); } catch (_) { /* ignore */ }
+      }
       reject(abortError("cancelled"));
     };
     if (signal) signal.addEventListener("abort", onAbort, { once: true });
     entry.promise.then(
       (value) => {
-        if (settled) {
-          try { value.revoke(); } catch (_) { /* ignore */ }
-          return;
-        }
+        if (settled) return;
         settled = true;
-        if (signal) signal.removeEventListener("abort", onAbort);
+        release();
         resolve(value);
       },
       (err) => {
         if (settled) return;
         settled = true;
-        if (signal) signal.removeEventListener("abort", onAbort);
+        release();
         reject(err);
       }
     );

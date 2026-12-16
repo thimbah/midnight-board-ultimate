@@ -211,11 +211,15 @@ export function confirmDialog(message, { title = null, confirmLabel = null } = {
   bindDialogDismiss(dialog);
   return new Promise((resolve) => {
     let settled = false;
+    const onPointerDown = (ev) => {
+      if (ev.target === dialog) finish(false);
+    };
     const finish = (value) => {
       if (settled) return;
       settled = true;
       okBtn.removeEventListener("click", onOk);
       cancelBtn.removeEventListener("click", onCancel);
+      dialog.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKey, true);
       closeDialog(dialog);
       resolve(value);
@@ -230,9 +234,7 @@ export function confirmDialog(message, { title = null, confirmLabel = null } = {
     };
     okBtn.addEventListener("click", onOk);
     cancelBtn.addEventListener("click", onCancel);
-    dialog.addEventListener("pointerdown", (ev) => {
-      if (ev.target === dialog) finish(false);
-    });
+    dialog.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKey, true);
     openDialog(dialog, { initialFocus: cancelBtn || okBtn });
   });
