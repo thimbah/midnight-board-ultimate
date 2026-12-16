@@ -11,8 +11,10 @@
     .guide__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
     .guide__brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: var(--gold-strong); font-size: 15px; }
     .guide__brand svg { width: 26px; height: 26px; }
-    .guide__back { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none; font-size: 13.5px; font-weight: 600; }
-    .guide__back:hover { background: var(--surface-strong); border-color: var(--gold-dim); }
+    .guide__nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .guide__back, .guide__lang { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none; font-size: 13.5px; font-weight: 600; font-family: inherit; cursor: pointer; }
+    .guide__back:hover, .guide__lang:hover { background: var(--surface-strong); border-color: var(--gold-dim); }
+    .guide__lang { border-color: var(--gold-dim); color: var(--gold-strong); }
     .guide h1 { font-family: var(--serif); font-size: clamp(26px, 4.5vw, 36px); margin: 10px 0 6px; color: var(--gold-strong); line-height: 1.3; }
     .guide__lead { color: var(--text-soft); font-size: 15.5px; margin: 0 0 22px; }
     .guide__toc { background: var(--bg-elev); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 26px; }
@@ -37,6 +39,7 @@
     .guide td { color: var(--text-soft); }
     .guide footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 26px; }
     .guide footer a { color: var(--gold); }
+    html[lang="ar"] .lang-en, html[lang="en"] .lang-ar { display: none !important; }
     @media (max-width: 560px) {
       .guide { padding: 18px 12px 44px; }
       .guide section { padding: 16px 14px; border-radius: var(--radius); }
@@ -56,169 +59,376 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5 14.6 9l6.9.3-5.4 4.3 1.9 6.6L12 16.7 6 20.2l1.9-6.6L2.5 9.3 9.4 9z"/></svg>
       Midnight Board
     </span>
-    <a class="guide__back" href="./">← العودة إلى التطبيق</a>
+    <div class="guide__nav">
+      <button class="guide__lang" id="guideLangBtn" type="button" aria-label="Switch to English">English</button>
+      <a class="guide__back" href="./"><span class="lang-ar">← العودة إلى التطبيق</span><span class="lang-en">← Back to the app</span></a>
+    </div>
   </div>
 
-  <h1>دليل الاستخدام الكامل</h1>
-  <p class="guide__lead">كل ما تحتاجه لاستخدام منصة تحليل الشطرنج Midnight Board: من تحريك أول قطعة إلى تحليل مباراة كاملة وحل الألغاز واستكشاف الافتتاحيات. الموقع يعمل بالكامل داخل متصفحك دون تسجيل أو تثبيت.</p>
+  <div class="lang-ar">
+    <h1>دليل الاستخدام الكامل</h1>
+    <p class="guide__lead">كل ما تحتاجه لاستخدام منصة تحليل الشطرنج Midnight Board: من تحريك أول قطعة إلى تحليل مباراة كاملة وحل الألغاز واستكشاف الافتتاحيات. الموقع يعمل بالكامل داخل متصفحك دون تسجيل أو تثبيت.</p>
+  </div>
+  <div class="lang-en">
+    <h1>Complete User Guide</h1>
+    <p class="guide__lead">Everything you need to use Midnight Board, the chess analysis platform: from moving your first piece to analysing a full game, solving puzzles and exploring openings. The site runs entirely in your browser with no sign-up or installation.</p>
+  </div>
 
-  <nav class="guide__toc" aria-label="محتويات الدليل">
-    <h2>المحتويات</h2>
-    <ol>
-      <li><a href="#start">البدء السريع</a></li>
-      <li><a href="#interface">واجهة الموقع والأقسام الخمسة</a></li>
-      <li><a href="#analysis">لوحة التحليل</a></li>
-      <li><a href="#pgn">محلّل المباريات (PGN)</a></li>
-      <li><a href="#puzzles">تدرّب على الألغاز</a></li>
-      <li><a href="#openings">مستكشف الافتتاحيات</a></li>
-      <li><a href="#saved">الوضعيات المحفوظة</a></li>
-      <li><a href="#settings">الإعدادات والمحرك</a></li>
-      <li><a href="#tips">نصائح وحلّ المشكلات</a></li>
-      <li><a href="#privacy">الخصوصية والتراخيص</a></li>
-    </ol>
+  <nav class="guide__toc" aria-label="Guide contents">
+    <div class="lang-ar">
+      <h2>المحتويات</h2>
+      <ol>
+        <li><a href="#start">البدء السريع</a></li>
+        <li><a href="#interface">واجهة الموقع والأقسام الخمسة</a></li>
+        <li><a href="#analysis">لوحة التحليل</a></li>
+        <li><a href="#pgn">محلّل المباريات (PGN)</a></li>
+        <li><a href="#puzzles">تدرّب على الألغاز</a></li>
+        <li><a href="#openings">مستكشف الافتتاحيات</a></li>
+        <li><a href="#saved">الوضعيات المحفوظة</a></li>
+        <li><a href="#settings">الإعدادات والمحرك</a></li>
+        <li><a href="#tips">نصائح وحلّ المشكلات</a></li>
+        <li><a href="#privacy">الخصوصية والتراخيص</a></li>
+      </ol>
+    </div>
+    <div class="lang-en">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#start">Quick start</a></li>
+        <li><a href="#interface">Site interface and the five sections</a></li>
+        <li><a href="#analysis">Analysis board</a></li>
+        <li><a href="#pgn">Game analyser (PGN)</a></li>
+        <li><a href="#puzzles">Puzzle training</a></li>
+        <li><a href="#openings">Openings explorer</a></li>
+        <li><a href="#saved">Saved positions</a></li>
+        <li><a href="#settings">Settings and engine</a></li>
+        <li><a href="#tips">Tips and troubleshooting</a></li>
+        <li><a href="#privacy">Privacy and licences</a></li>
+      </ol>
+    </div>
   </nav>
 
   <section id="start">
-    <h2><span class="num">1</span> البدء السريع</h2>
-    <p>افتح الموقع في أي متصفح حديث (كمبيوتر أو هاتف) وستجد الرقعة جاهزة للعب مباشرة. لا يلزم إنشاء حساب، ولا تُرسل أي بيانات إلى خادم.</p>
-    <ol>
-      <li>اختر القسم الذي تريده من الشريط العلوي: <strong>تحليل</strong>، <strong>مباريات</strong>، <strong>افتتاحيات</strong>، <strong>محفوظات</strong>، أو <strong>ألغاز</strong>.</li>
-      <li>حرّك القطع بالنقر على القطعة ثم المربع الهدف، أو بالسحب والإفلات.</li>
-      <li>في لوحة التحليل اضغط <strong>حلّل الوضعية</strong> لتشغيل محرك Stockfish.</li>
-      <li>عند أول تحليل يُنزَّل المحرك من الموقع (مرة واحدة فقط). بعد ذلك يُخزَّن في كاش المتصفح فلا تحتاج إلى تنزيله مرة أخرى.</li>
-    </ol>
-    <div class="tip"><b>ملاحظة:</b> يعمل الموقع عبر الرابط المنشور (HTTPS) أو عبر خادم محلي. فتح ملف <code>index.html</code> مباشرة من القرص (<code>file://</code>) يمنع تشغيل المحرك.</div>
+    <div class="lang-ar">
+      <h2><span class="num">1</span> البدء السريع</h2>
+      <p>افتح الموقع في أي متصفح حديث (كمبيوتر أو هاتف) وستجد الرقعة جاهزة للعب مباشرة. لا يلزم إنشاء حساب، ولا تُرسل أي بيانات إلى خادم.</p>
+      <ol>
+        <li>اختر القسم الذي تريده من الشريط العلوي: <strong>تحليل</strong>، <strong>مباريات</strong>، <strong>افتتاحيات</strong>، <strong>محفوظات</strong>، أو <strong>ألغاز</strong>.</li>
+        <li>حرّك القطع بالنقر على القطعة ثم المربع الهدف، أو بالسحب والإفلات.</li>
+        <li>في لوحة التحليل اضغط <strong>حلّل الوضعية</strong> لتشغيل محرك Stockfish.</li>
+        <li>عند أول تحليل يُنزَّل المحرك من الموقع (مرة واحدة فقط). بعد ذلك يُخزَّن في كاش المتصفح فلا تحتاج إلى تنزيله مرة أخرى.</li>
+      </ol>
+      <div class="tip"><b>ملاحظة:</b> يعمل الموقع عبر الرابط المنشور (HTTPS) أو عبر خادم محلي. فتح ملف <code>index.html</code> مباشرة من القرص (<code>file://</code>) يمنع تشغيل المحرك.</div>
+    </div>
+    <div class="lang-en">
+      <h2><span class="num">1</span> Quick start</h2>
+      <p>Open the site in any modern browser (desktop or phone) and the board is ready to play right away. No account is needed and no data is sent to a server.</p>
+      <ol>
+        <li>Pick a section from the top bar: <strong>Analysis</strong>, <strong>Games</strong>, <strong>Openings</strong>, <strong>Saved</strong> or <strong>Puzzles</strong>.</li>
+        <li>Move pieces by clicking a piece then its target square, or by drag and drop.</li>
+        <li>In the analysis board press <strong>Analyze position</strong> to start the Stockfish engine.</li>
+        <li>On the first analysis the engine is downloaded from the site once. After that it is kept in the browser cache, so you never download it again.</li>
+      </ol>
+      <div class="tip"><b>Note:</b> the site works over the published link (HTTPS) or a local server. Opening <code>index.html</code> directly from disk (<code>file://</code>) prevents the engine from running.</div>
+    </div>
   </section>
 
   <section id="interface">
-    <h2><span class="num">2</span> واجهة الموقع والأقسام الخمسة</h2>
-    <p>يحتوي الشريط العلوي على:</p>
-    <ul>
-      <li><strong>تبويبات الأقسام:</strong> تحليل · مباريات · افتتاحيات · محفوظات · ألغاز.</li>
-      <li><strong>مؤشّر المحرك:</strong> يبيّن حالة Stockfish (جاهز، يُحمَّل، يفكّر، أو خطأ) مع نوع البنية المستخدمة Full أو Lite.</li>
-      <li><strong>زر اللغة (AR/EN):</strong> يبدّل لغة الواجهة والاتجاه بين العربية والإنجليزية فورًا.</li>
-      <li><strong>زر السمة:</strong> يبدّل بين الوضع الليلي والفاتح.</li>
-      <li><strong>الإعدادات:</strong> يفتح نافذة خيارات المحرك والرقعة (تفصيلها في القسم 8).</li>
-    </ul>
+    <div class="lang-ar">
+      <h2><span class="num">2</span> واجهة الموقع والأقسام الخمسة</h2>
+      <p>يحتوي الشريط العلوي على:</p>
+      <ul>
+        <li><strong>تبويبات الأقسام:</strong> تحليل · مباريات · افتتاحيات · محفوظات · ألغاز.</li>
+        <li><strong>مؤشّر المحرك:</strong> يبيّن حالة Stockfish (جاهز، يُحمَّل، يفكّر، أو خطأ) مع نوع البنية المستخدمة Full أو Lite.</li>
+        <li><strong>زر اللغة (AR/EN):</strong> يبدّل لغة الواجهة والاتجاه بين العربية والإنجليزية فورًا.</li>
+        <li><strong>زر السمة:</strong> يبدّل بين الوضع الليلي والفاتح.</li>
+        <li><strong>الإعدادات:</strong> يفتح نافذة خيارات المحرك والرقعة (تفصيلها في القسم 8).</li>
+        <li><strong>دليل الاستخدام:</strong> يفتح هذه الصفحة في أي وقت.</li>
+      </ul>
+    </div>
+    <div class="lang-en">
+      <h2><span class="num">2</span> Site interface and the five sections</h2>
+      <p>The top bar contains:</p>
+      <ul>
+        <li><strong>Section tabs:</strong> Analysis · Games · Openings · Saved · Puzzles.</li>
+        <li><strong>Engine chip:</strong> shows the Stockfish state (ready, loading, thinking or error) and which build is in use, Full or Lite.</li>
+        <li><strong>Language button (AR/EN):</strong> switches the interface language and direction between Arabic and English instantly.</li>
+        <li><strong>Theme button:</strong> toggles between dark and light mode.</li>
+        <li><strong>Settings:</strong> opens the engine and board options (detailed in section 8).</li>
+        <li><strong>User guide:</strong> opens this page at any time.</li>
+      </ul>
+    </div>
   </section>
 
   <section id="analysis">
-    <h2><span class="num">3</span> لوحة التحليل</h2>
-    <h3>تحريك القطع وتعديل الوضعية</h3>
-    <ul>
-      <li><strong>النقر أو السحب:</strong> انقر القطعة ثم المربع الهدف، أو اسحبها مباشرة. تُعرض المربعات المتاحة باللون المميّز.</li>
-      <li><strong>أدوات الرقعة:</strong> قلب الرقعة، التراجع والإعادة، إعادة البدء، نسخ FEN، ومشاركة رابط الوضعية الحالية.</li>
-      <li><strong>محرّر الوضعية:</strong> اختر قطعة من لوحة القطع ثم ضعها على الرقعة أو احذفها، وحدّد الدور والأدوار (تبييت/أن باسان) ثم اضغط «طبّق» لتحميل وضعية مخصّصة. يمكنك أيضًا لصق FEN وتحميله مباشرة.</li>
-    </ul>
-    <h3>تشغيل المحرك وقراءة النتائج</h3>
-    <ul>
-      <li>اضبط <strong>العمق</strong> و<strong>عدد الخطوط</strong> ثم اضغط <strong>حلّل الوضعية</strong>. يمكن إيقاف البحث في أي لحظة بزر <strong>إيقاف</strong>.</li>
-      <li><strong>شريط التقييم</strong> بجانب الرقعة يوضّح تقدّم أحد الطرفين (الأبيض مقابل الأسود) ونتيجة المات إن وُجدت.</li>
-      <li><strong>الأسهم</strong> على الرقعة تشير إلى أفضل النقلات المقترحة، ويمكن تعطيلها من الإعدادات.</li>
-      <li><strong>قراءة المحرك:</strong> قائمة أفضل الخطوط مع التقييم وعدد النقلات المتوقعة. اضغط على أي خط لمعاينته على الرقعة، ثم استخدم «العودة إلى المباراة» للرجوع.</li>
-      <li><strong>تفصيل الوضعية:</strong> مؤشّرات تقريبية للمادة، والأمان، والنشاط، والبنية.</li>
-      <li><strong>الافتتاحية:</strong> اسم الافتتاحية ورمزها إن كانت الوضعية ضمن قاعدة الافتتاحيات.</li>
-      <li><strong>قاعدة نهايات اللعب:</strong> قسم اختياري عن بُعد يظهر فقط عند تفعيله من الإعدادات وعند وجود 7 قطع أو أقل.</li>
-      <li>يمكنك <strong>حفظ الوضعية</strong> في قسم المحفوظات بضغطة واحدة.</li>
-    </ul>
+    <div class="lang-ar">
+      <h2><span class="num">3</span> لوحة التحليل</h2>
+      <h3>تحريك القطع وتعديل الوضعية</h3>
+      <ul>
+        <li><strong>النقر أو السحب:</strong> انقر القطعة ثم المربع الهدف، أو اسحبها مباشرة. تُعرض المربعات المتاحة باللون المميّز.</li>
+        <li><strong>أدوات الرقعة:</strong> قلب الرقعة، التراجع والإعادة، إعادة البدء، نسخ FEN، ومشاركة رابط الوضعية الحالية.</li>
+        <li><strong>محرّر الوضعية:</strong> اختر قطعة من لوحة القطع ثم ضعها على الرقعة أو احذفها، وحدّد الدور والأدوار (تبييت/أن باسان) ثم اضغط «طبّق» لتحميل وضعية مخصّصة. يمكنك أيضًا لصق FEN وتحميله مباشرة.</li>
+      </ul>
+      <h3>تشغيل المحرك وقراءة النتائج</h3>
+      <ul>
+        <li>اضبط <strong>العمق</strong> و<strong>عدد الخطوط</strong> ثم اضغط <strong>حلّل الوضعية</strong>. يمكن إيقاف البحث في أي لحظة بزر <strong>إيقاف</strong>.</li>
+        <li><strong>شريط التقييم</strong> بجانب الرقعة يوضّح تقدّم أحد الطرفين (الأبيض مقابل الأسود) ونتيجة المات إن وُجدت.</li>
+        <li><strong>الأسهم</strong> على الرقعة تشير إلى أفضل النقلات المقترحة، ويمكن تعطيلها من الإعدادات.</li>
+        <li><strong>قراءة المحرك:</strong> قائمة أفضل الخطوط مع التقييم وعدد النقلات المتوقعة. اضغط على أي خط لمعاينته على الرقعة، ثم استخدم «العودة إلى المباراة» للرجوع.</li>
+        <li><strong>تفصيل الوضعية:</strong> مؤشّرات تقريبية للمادة، والأمان، والنشاط، والبنية.</li>
+        <li><strong>الافتتاحية:</strong> اسم الافتتاحية ورمزها إن كانت الوضعية ضمن قاعدة الافتتاحيات.</li>
+        <li><strong>قاعدة نهايات اللعب:</strong> قسم اختياري عن بُعد يظهر فقط عند تفعيله من الإعدادات وعند وجود 7 قطع أو أقل.</li>
+        <li>يمكنك <strong>حفظ الوضعية</strong> في قسم المحفوظات بضغطة واحدة.</li>
+      </ul>
+    </div>
+    <div class="lang-en">
+      <h2><span class="num">3</span> Analysis board</h2>
+      <h3>Moving pieces and editing the position</h3>
+      <ul>
+        <li><strong>Click or drag:</strong> click a piece then its target square, or drag it directly. Legal destination squares are highlighted.</li>
+        <li><strong>Board tools:</strong> flip the board, undo and redo, restart, copy FEN, and share a link to the current position.</li>
+        <li><strong>Position editor:</strong> pick a piece from the palette and place or remove it on the board, set the side to move and castling/en-passant rights, then press “Apply” to load a custom position. You can also paste a FEN and load it directly.</li>
+      </ul>
+      <h3>Running the engine and reading results</h3>
+      <ul>
+        <li>Set <strong>Depth</strong> and <strong>Lines</strong>, then press <strong>Analyze position</strong>. You can stop the search at any moment with <strong>Stop</strong>.</li>
+        <li>The <strong>evaluation bar</strong> beside the board shows which side is ahead (White vs Black) and any mate score.</li>
+        <li><strong>Arrows</strong> on the board point to the best suggested moves; they can be disabled in Settings.</li>
+        <li><strong>Engine lines:</strong> the top lines with evaluation and expected moves. Click any line to preview it on the board, then use “Back to game” to return.</li>
+        <li><strong>Position breakdown:</strong> approximate indicators for material, safety, activity and structure.</li>
+        <li><strong>Opening:</strong> the opening name and code when the position is in the openings database.</li>
+        <li><strong>Tablebase:</strong> an optional online section shown only when enabled in Settings and there are 7 pieces or fewer.</li>
+        <li>You can <strong>save the position</strong> to the Saved section in one click.</li>
+      </ul>
+    </div>
   </section>
 
   <section id="pgn">
-    <h2><span class="num">4</span> محلّل المباريات (PGN)</h2>
-    <p>حلّل مباراة كاملة أو جزءًا منها واستخرج الأخطاء واللحظات الحاسمة:</p>
-    <ol>
-      <li>الصق نص <strong>PGN</strong> في مربع الإدخال أو استورده من ملف، أو اضغط <strong>جرّب مباراة نموذجية</strong> لتجربة سريعة.</li>
-      <li>اختر عمق التحليل ثم اضغط <strong>تحليل المباراة</strong>. تظهر نسبة التقدّم أثناء العمل، ويمكن إيقافه ثم استئنافه.</li>
-      <li>بعد الانتهاء تُعرض <strong>الدقة</strong> لكل لاعب، و<strong>منحنى التقييم</strong>، وتصنيف كل نقلة (ممتازة، جيدة، عدم دقة، خطأ، خطأ فادح) مع أفضل بديل عن المحرك.</li>
-      <li>تنقّل بين النقلات بأزرار البداية/السابقة/التالية/النهاية أو بالنقر على أي نقلة في قائمة النقلات؛ ويمكن قلب الرقعة.</li>
-      <li>راجع <strong>اللحظات الحاسمة</strong> للانتقال سريعًا إلى أهم مواضع المباراة، وانسخ التحليل أو صدّره عند الحاجة.</li>
-    </ol>
-    <p>يدعم المستورد التعليقات وعلامات التقييم (NAGs) والتنويعات، وتُحفظ كما هي عند التصدير.</p>
+    <div class="lang-ar">
+      <h2><span class="num">4</span> محلّل المباريات (PGN)</h2>
+      <p>حلّل مباراة كاملة أو جزءًا منها واستخرج الأخطاء واللحظات الحاسمة:</p>
+      <ol>
+        <li>الصق نص <strong>PGN</strong> في مربع الإدخال أو استورده من ملف، أو اضغط <strong>جرّب مباراة نموذجية</strong> لتجربة سريعة.</li>
+        <li>اختر عمق التحليل ثم اضغط <strong>تحليل المباراة</strong>. تظهر نسبة التقدّم أثناء العمل، ويمكن إيقافه ثم استئنافه.</li>
+        <li>بعد الانتهاء تُعرض <strong>الدقة</strong> لكل لاعب، و<strong>منحنى التقييم</strong>، وتصنيف كل نقلة (ممتازة، جيدة، عدم دقة، خطأ، خطأ فادح) مع أفضل بديل عن المحرك.</li>
+        <li>تنقّل بين النقلات بأزرار البداية/السابقة/التالية/النهاية أو بالنقر على أي نقلة في قائمة النقلات؛ ويمكن قلب الرقعة.</li>
+        <li>راجع <strong>اللحظات الحاسمة</strong> للانتقال سريعًا إلى أهم مواضع المباراة، وانسخ التحليل أو صدّره عند الحاجة.</li>
+      </ol>
+      <p>يدعم المستورد التعليقات وعلامات التقييم (NAGs) والتنويعات، وتُحفظ كما هي عند التصدير.</p>
+    </div>
+    <div class="lang-en">
+      <h2><span class="num">4</span> Game analyser (PGN)</h2>
+      <p>Analyse a whole game or part of it and surface mistakes and key moments:</p>
+      <ol>
+        <li>Paste <strong>PGN</strong> text into the box or import it from a file, or press <strong>Try a sample game</strong> for a quick test.</li>
+        <li>Choose the analysis depth and press <strong>Analyze game</strong>. A progress percentage is shown while it runs, and you can stop and resume it.</li>
+        <li>When finished it shows each player's <strong>accuracy</strong>, the <strong>evaluation graph</strong>, and a classification for every move (brilliant, good, inaccuracy, mistake, blunder) with the engine's best alternative.</li>
+        <li>Step through moves with the start/previous/next/end buttons or by clicking any move in the move list; you can also flip the board.</li>
+        <li>Review the <strong>key moments</strong> to jump straight to the game's turning points, and copy or export the analysis when needed.</li>
+      </ol>
+      <p>The importer supports comments, evaluation marks (NAGs) and variations, and preserves them on export.</p>
+    </div>
   </section>
 
   <section id="puzzles">
-    <h2><span class="num">5</span> تدرّب على الألغاز</h2>
-    <p>يحتوي القسم على آلاف الألغاز المأخوذة من قاعدة Lichess، مع لغز يومي موحّد ولغز عشوائي.</p>
-    <ul>
-      <li><strong>بطاقة الهدف:</strong> توضّح المطلوب — مثل «مات في نقلتين» أو «أوجد الحل الصحيح — 3 نقلات».</li>
-      <li><strong>بطاقة التقدّم:</strong> تتابع دورك الحالي، مثل «نقلتك 1 من 3»، وتُحدَّث بعد كل نقلة صحيحة.</li>
-      <li><strong>المرشّحات:</strong> اختر المستوى (المبتدئ حتى الخبير) والموضوع (كش ملك، تثبيت، شوكة، نهاية لعب…) أو اتركهما «الكل».</li>
-      <li><strong>اللعب:</strong> نفّذ النقلة الصحيحة على الرقعة؛ يردّ الخصم تلقائيًا ثم يأتي دورك التالي. النقلة الخاطئة تُظهر رسالة وتسمح بإعادة المحاولة أو كشف الحل.</li>
-      <li><strong>تلميح:</strong> يضيء مربعي النقلة الصحيحة مؤقتًا دون كشف الحل كاملًا.</li>
-      <li><strong>إظهار الحل:</strong> يُعرض الحل خطوة بخطوة بإيقاع مريح مع كتابة كل نقلة برمزها (مثل «الحل (2/5): Qxf7+»). يمكنك الضغط على <strong>إيقاف الحل</strong> في أي لحظة لإيقاف العرض.</li>
-      <li><strong>إعادة المحاولة / لغز جديد:</strong> لإعادة اللغز نفسه أو الانتقال إلى لغز آخر.</li>
-      <li><strong>الإحصاءات:</strong> تقييم تقديري، عدد الألغاز المحلولة، السلسلة الحالية وأفضل سلسلة، ودقة الأداء. كشف الحل لا يُحتسب ضمن التقييم.</li>
-    </ul>
-    <div class="tip"><b>نصيحة:</b> ابدأ بالألغاز القصيرة (نقلة أو نقلتان) لتثبيت أنماط التكتيك، ثم انتقل إلى المواضيع الأصعب تدريجيًا.</div>
+    <div class="lang-ar">
+      <h2><span class="num">5</span> تدرّب على الألغاز</h2>
+      <p>يحتوي القسم على آلاف الألغاز المأخوذة من قاعدة Lichess، مع لغز يومي موحّد ولغز عشوائي.</p>
+      <ul>
+        <li><strong>بطاقة الهدف:</strong> توضّح المطلوب — مثل «مات في نقلتين» أو «أوجد الحل الصحيح — 3 نقلات».</li>
+        <li><strong>بطاقة التقدّم:</strong> تتابع دورك الحالي، مثل «نقلتك 1 من 3»، وتُحدَّث بعد كل نقلة صحيحة.</li>
+        <li><strong>المرشّحات:</strong> اختر المستوى (المبتدئ حتى الخبير) والموضوع (كش ملك، تثبيت، شوكة، نهاية لعب…) أو اتركهما «الكل».</li>
+        <li><strong>اللعب:</strong> نفّذ النقلة الصحيحة على الرقعة؛ يردّ الخصم تلقائيًا ثم يأتي دورك التالي. النقلة الخاطئة تُظهر رسالة وتسمح بإعادة المحاولة أو كشف الحل.</li>
+        <li><strong>تلميح:</strong> يضيء مربعي النقلة الصحيحة مؤقتًا دون كشف الحل كاملًا.</li>
+        <li><strong>إظهار الحل:</strong> يُعرض الحل خطوة بخطوة بإيقاع مريح مع كتابة كل نقلة برمزها (مثل «الحل (2/5): Qxf7+»). يمكنك الضغط على <strong>إيقاف الحل</strong> في أي لحظة لإيقاف العرض.</li>
+        <li><strong>إعادة المحاولة / لغز جديد:</strong> لإعادة اللغز نفسه أو الانتقال إلى لغز آخر.</li>
+        <li><strong>الإحصاءات:</strong> تقييم تقديري، عدد الألغاز المحلولة، السلسلة الحالية وأفضل سلسلة، ودقة الأداء. كشف الحل لا يُحتسب ضمن التقييم.</li>
+      </ul>
+      <div class="tip"><b>نصيحة:</b> ابدأ بالألغاز القصيرة (نقلة أو نقلتان) لتثبيت أنماط التكتيك، ثم انتقل إلى المواضيع الأصعب تدريجيًا.</div>
+    </div>
+    <div class="lang-en">
+      <h2><span class="num">5</span> Puzzle training</h2>
+      <p>This section holds thousands of puzzles from the Lichess database, with a shared daily puzzle and a random puzzle.</p>
+      <ul>
+        <li><strong>Goal card:</strong> states what to do — for example “Mate in 2” or “Find the winning line — 3 moves”.</li>
+        <li><strong>Progress card:</strong> tracks your current turn, such as “Move 1 of 3”, and updates after each correct move.</li>
+        <li><strong>Filters:</strong> choose the level (beginner to expert) and theme (checkmate, pin, fork, endgame…) or leave both on “All”.</li>
+        <li><strong>Playing:</strong> make the correct move on the board; the opponent replies automatically and then it is your turn again. A wrong move shows a message and lets you retry or reveal the solution.</li>
+        <li><strong>Hint:</strong> briefly highlights the two squares of the correct move without revealing the whole solution.</li>
+        <li><strong>Show solution:</strong> plays the solution step by step at a comfortable pace, labelling each move (for example “Solution (2/5): Qxf7+”). Press <strong>Stop solution</strong> at any time to stop the playback.</li>
+        <li><strong>Retry / New puzzle:</strong> replay the same puzzle or move on to another one.</li>
+        <li><strong>Statistics:</strong> estimated rating, puzzles solved, current and best streak, and performance accuracy. Revealing the solution does not count towards the rating.</li>
+      </ul>
+      <div class="tip"><b>Tip:</b> start with short puzzles (one or two moves) to lock in tactical patterns, then move on to harder themes gradually.</div>
+    </div>
   </section>
 
   <section id="openings">
-    <h2><span class="num">6</span> مستكشف الافتتاحيات</h2>
-    <ul>
-      <li>ابحث بالاسم أو برمز ECO (مثل <code>C65</code>) أو بتسلسل النقلات (مثل <code>e4 e5 Nf3</code>).</li>
-      <li>تنقّل على الرقعة أو اختر من قائمة الافتتاحيات والنقلات المقترحة لاستعراض الفروع.</li>
-      <li>لكل افتتاحية نسب الاستخدام بين اللاعبين المصنّفين وأمثلة من المباريات، ويمكن العودة إلى بداية الشجرة في أي وقت.</li>
-    </ul>
+    <div class="lang-ar">
+      <h2><span class="num">6</span> مستكشف الافتتاحيات</h2>
+      <ul>
+        <li>ابحث بالاسم أو برمز ECO (مثل <code>C65</code>) أو بتسلسل النقلات (مثل <code>e4 e5 Nf3</code>).</li>
+        <li>تنقّل على الرقعة أو اختر من قائمة الافتتاحيات والنقلات المقترحة لاستعراض الفروع.</li>
+        <li>لكل افتتاحية نسب الاستخدام بين اللاعبين المصنّفين وأمثلة من المباريات، ويمكن العودة إلى بداية الشجرة في أي وقت.</li>
+      </ul>
+    </div>
+    <div class="lang-en">
+      <h2><span class="num">6</span> Openings explorer</h2>
+      <ul>
+        <li>Search by name, ECO code (such as <code>C65</code>) or move sequence (such as <code>e4 e5 Nf3</code>).</li>
+        <li>Play on the board or pick from the openings list and suggested moves to browse variations.</li>
+        <li>Each opening shows usage rates among rated players and sample games, and you can return to the start of the tree at any time.</li>
+      </ul>
+    </div>
   </section>
 
   <section id="saved">
-    <h2><span class="num">7</span> الوضعيات المحفوظة</h2>
-    <ul>
-      <li>احفظ أي وضعية من لوحة التحليل مع اسم للرجوع إليها لاحقًا.</li>
-      <li>ابحث في المحفوظات، وافتح أي وضعية في لوحة التحليل بضغطة واحدة، أو احذف ما لا تحتاجه.</li>
-      <li><strong>التصدير والاستيراد:</strong> صدّر كل المحفوظات كملف JSON للاحتفاظ بنسخة احتياطية أو نقلها إلى متصفح آخر، واستوردها بالطريقة نفسها.</li>
-    </ul>
-    <p>تُخزَّن المحفوظات والإحصاءات والإعدادات محليًا في متصفحك فقط، ومسح بيانات الموقع من المتصفح يحذفها.</p>
+    <div class="lang-ar">
+      <h2><span class="num">7</span> الوضعيات المحفوظة</h2>
+      <ul>
+        <li>احفظ أي وضعية من لوحة التحليل مع اسم للرجوع إليها لاحقًا.</li>
+        <li>ابحث في المحفوظات، وافتح أي وضعية في لوحة التحليل بضغطة واحدة، أو احذف ما لا تحتاجه.</li>
+        <li><strong>التصدير والاستيراد:</strong> صدّر كل المحفوظات كملف JSON للاحتفاظ بنسخة احتياطية أو نقلها إلى متصفح آخر، واستوردها بالطريقة نفسها.</li>
+      </ul>
+      <p>تُخزَّن المحفوظات والإحصاءات والإعدادات محليًا في متصفحك فقط، ومسح بيانات الموقع من المتصفح يحذفها.</p>
+    </div>
+    <div class="lang-en">
+      <h2><span class="num">7</span> Saved positions</h2>
+      <ul>
+        <li>Save any position from the analysis board with a name so you can come back to it later.</li>
+        <li>Search your saved positions, open any one in the analysis board in a single click, or delete the ones you no longer need.</li>
+        <li><strong>Export and import:</strong> export all saved positions as a JSON file for a backup or to move them to another browser, and import it the same way.</li>
+      </ul>
+      <p>Saved positions, statistics and settings are stored locally in your browser only; clearing the site's browser data removes them.</p>
+    </div>
   </section>
 
   <section id="settings">
-    <h2><span class="num">8</span> الإعدادات والمحرك</h2>
-    <table>
-      <thead><tr><th>الإعداد</th><th>ما يفعله</th></tr></thead>
-      <tbody>
-        <tr><td>إظهار الإحداثيات</td><td>إظهار أو إخفاء أسماء الملفات والصفوف على الرقعة.</td></tr>
-        <tr><td>تحليل تلقائي بعد كل نقلة</td><td>يبدأ المحرك التحليل فورًا بعد كل نقلة في لوحة التحليل.</td></tr>
-        <tr><td>أسهم أفضل النقلات</td><td>إظهار أو إخفاء أسهم النقلات المقترحة على الرقعة.</td></tr>
-        <tr><td>حركات انتقالية</td><td>تفعيل أو تعطيل حركة القطع عند التنقل بين النقلات.</td></tr>
-        <tr><td>قاعدة نهايات اللعب</td><td>تفعيل استعلام قاعدة Lichess عن بُعد عند وجود 7 قطع أو أقل.</td></tr>
-        <tr><td>عمق التحليل الافتراضي</td><td>العمق المستخدم افتراضيًا (من 10 إلى 26).</td></tr>
-        <tr><td>عدد الخطوط في كل بحث</td><td>عدد الخطوط التي يعرضها المحرك (1 إلى 5).</td></tr>
-        <tr><td>حدّ زمن البحث</td><td>حدّ أقصى بالمللي ثانية لكل بحث، و0 يعني بلا حد.</td></tr>
-        <tr><td>ذاكرة المحرك</td><td>حجم جدول التجزئة للمحرك (16 إلى 256 ميغابايت).</td></tr>
-        <tr><td>محرك التحليل</td><td>تلقائي (يجرّب Full ثم يتحوّل إلى Lite عند الحاجة)، أو Full (NNUE الأقوى)، أو Lite (الأخف).</td></tr>
-      </tbody>
-    </table>
-    <h3>كيف يُخزَّن المحرك؟</h3>
-    <p>في أول استخدام يُحمَّل المحرك مرة واحدة فقط. يحفظ الموقع ملفاته في <strong>كاش المتصفح</strong> (Cache Storage)، لذلك تبدأ التحليلات اللاحقة بسرعة دون إعادة تنزيل. بنية Full تشمل شبكة NNUE ويبلغ حجمها نحو 95 ميغابايت عند أول تحميل، أما Lite فأصغر بكثير. إذا كان الجهاز أو الشبكة محدودين اختر Lite من الإعدادات.</p>
-    <p>زر <strong>استعادة الافتراضيات</strong> يعيد كل الإعدادات إلى حالتها الأصلية دون حذف المحفوظات.</p>
+    <div class="lang-ar">
+      <h2><span class="num">8</span> الإعدادات والمحرك</h2>
+      <table>
+        <thead><tr><th>الإعداد</th><th>ما يفعله</th></tr></thead>
+        <tbody>
+          <tr><td>إظهار الإحداثيات</td><td>إظهار أو إخفاء أسماء الملفات والصفوف على الرقعة.</td></tr>
+          <tr><td>تحليل تلقائي بعد كل نقلة</td><td>يبدأ المحرك التحليل فورًا بعد كل نقلة في لوحة التحليل.</td></tr>
+          <tr><td>أسهم أفضل النقلات</td><td>إظهار أو إخفاء أسهم النقلات المقترحة على الرقعة.</td></tr>
+          <tr><td>حركات انتقالية</td><td>تفعيل أو تعطيل حركة القطع عند التنقل بين النقلات.</td></tr>
+          <tr><td>قاعدة نهايات اللعب</td><td>تفعيل استعلام قاعدة Lichess عن بُعد عند وجود 7 قطع أو أقل.</td></tr>
+          <tr><td>عمق التحليل الافتراضي</td><td>العمق المستخدم افتراضيًا (من 10 إلى 26).</td></tr>
+          <tr><td>عدد الخطوط في كل بحث</td><td>عدد الخطوط التي يعرضها المحرك (1 إلى 5).</td></tr>
+          <tr><td>حدّ زمن البحث</td><td>حدّ أقصى بالمللي ثانية لكل بحث، و0 يعني بلا حد.</td></tr>
+          <tr><td>ذاكرة المحرك</td><td>حجم جدول التجزئة للمحرك (16 إلى 256 ميغابايت).</td></tr>
+          <tr><td>محرك التحليل</td><td>تلقائي (يجرّب Full ثم يتحوّل إلى Lite عند الحاجة)، أو Full (NNUE الأقوى)، أو Lite (الأخف).</td></tr>
+        </tbody>
+      </table>
+      <h3>كيف يُخزَّن المحرك؟</h3>
+      <p>في أول استخدام يُحمَّل المحرك مرة واحدة فقط. يحفظ الموقع ملفاته في <strong>كاش المتصفح</strong> (Cache Storage)، لذلك تبدأ التحليلات اللاحقة بسرعة دون إعادة تنزيل. بنية Full تشمل شبكة NNUE ويبلغ حجمها نحو 95 ميغابايت عند أول تحميل، أما Lite فأصغر بكثير. إذا كان الجهاز أو الشبكة محدودين اختر Lite من الإعدادات.</p>
+      <p>زر <strong>استعادة الافتراضيات</strong> يعيد كل الإعدادات إلى حالتها الأصلية دون حذف المحفوظات.</p>
+    </div>
+    <div class="lang-en">
+      <h2><span class="num">8</span> Settings and engine</h2>
+      <table>
+        <thead><tr><th>Setting</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>Show coordinates</td><td>Show or hide file and rank labels on the board.</td></tr>
+          <tr><td>Auto-analyse after each move</td><td>Starts the engine immediately after every move in the analysis board.</td></tr>
+          <tr><td>Best-move arrows</td><td>Show or hide arrows for suggested moves on the board.</td></tr>
+          <tr><td>Animations</td><td>Enable or disable piece movement when stepping between moves.</td></tr>
+          <tr><td>Endgame tablebase</td><td>Enables the online Lichess tablebase lookup when 7 pieces or fewer remain.</td></tr>
+          <tr><td>Default analysis depth</td><td>Default search depth (10 to 26).</td></tr>
+          <tr><td>Lines per search</td><td>Number of lines the engine reports (1 to 5).</td></tr>
+          <tr><td>Search time limit</td><td>Maximum milliseconds per search; 0 means no limit.</td></tr>
+          <tr><td>Engine memory</td><td>Engine hash table size (16 to 256 MB).</td></tr>
+          <tr><td>Analysis engine</td><td>Auto (tries Full, falls back to Lite when needed), Full (strongest NNUE), or Lite (lightest).</td></tr>
+        </tbody>
+      </table>
+      <h3>How is the engine cached?</h3>
+      <p>On first use the engine is downloaded only once. The site stores its files in the <strong>browser cache</strong> (Cache Storage), so later analyses start quickly without downloading again. The Full build includes the NNUE network and is about 95 MB on first download, while Lite is much smaller. If your device or connection is limited, choose Lite in Settings.</p>
+      <p>The <strong>Reset to defaults</strong> button restores every setting to its original value without deleting saved positions.</p>
+    </div>
   </section>
 
   <section id="tips">
-    <h2><span class="num">9</span> نصائح وحلّ المشكلات</h2>
-    <ul>
-      <li><strong>لا يعمل المحرك:</strong> تأكد أن الصفحة مفتوحة عبر HTTPS أو خادم محلي (<code>http://</code>) وليس من ملف محلي <code>file://</code>، وأن المتصفح يدعم WebAssembly.</li>
-      <li><strong>بطء التحميل في المرة الأولى:</strong> طبيعي بسبب تنزيل ملفات المحرك. بعد اكتماله مرة واحدة ستكون الفتحات التالية أسرع بكثير.</li>
-      <li><strong>فشل Full:</strong> في الوضع «تلقائي» ينتقل الموقع إلى Lite تلقائيًا ويُكمل العمل، ويمكنك اختيار Lite يدويًا من الإعدادات.</li>
-      <li><strong>الهاتف:</strong> الواجهة متجاوبة بالكامل؛ استخدم الشاشة عموديًا أو أفقيًا، وتعمل اللمس والسحب على الرقعة.</li>
-      <li><strong>تحديث الصفحة لا يُظهر آخر نسخة:</strong> قد يحتفظ المتصفح بنسخة قديمة مؤقتًا؛ أعد التحميل بقوة أو افتح الموقع في تبويب خاص.</li>
-      <li><strong>اختصارات لوحة المفاتيح:</strong> يمكن التنقل بين عناصر الواجهة بمفتاح <kbd>Tab</kbd> وتنفيذ الأزرار بمفتاح <kbd>Enter</kbd> أو <kbd>Space</kbd>، وكل الأزرار موصوفة لقارئات الشاشة.</li>
-    </ul>
+    <div class="lang-ar">
+      <h2><span class="num">9</span> نصائح وحلّ المشكلات</h2>
+      <ul>
+        <li><strong>لا يعمل المحرك:</strong> تأكد أن الصفحة مفتوحة عبر HTTPS أو خادم محلي (<code>http://</code>) وليس من ملف محلي <code>file://</code>، وأن المتصفح يدعم WebAssembly.</li>
+        <li><strong>بطء التحميل في المرة الأولى:</strong> طبيعي بسبب تنزيل ملفات المحرك. بعد اكتماله مرة واحدة ستكون الفتحات التالية أسرع بكثير.</li>
+        <li><strong>فشل Full:</strong> في الوضع «تلقائي» ينتقل الموقع إلى Lite تلقائيًا ويُكمل العمل، ويمكنك اختيار Lite يدويًا من الإعدادات.</li>
+        <li><strong>الهاتف:</strong> الواجهة متجاوبة بالكامل؛ استخدم الشاشة عموديًا أو أفقيًا، وتعمل اللمس والسحب على الرقعة.</li>
+        <li><strong>تحديث الصفحة لا يُظهر آخر نسخة:</strong> قد يحتفظ المتصفح بنسخة قديمة مؤقتًا؛ أعد التحميل بقوة أو افتح الموقع في تبويب خاص.</li>
+        <li><strong>اختصارات لوحة المفاتيح:</strong> يمكن التنقل بين عناصر الواجهة بمفتاح <kbd>Tab</kbd> وتنفيذ الأزرار بمفتاح <kbd>Enter</kbd> أو <kbd>Space</kbd>، وكل الأزرار موصوفة لقارئات الشاشة.</li>
+      </ul>
+    </div>
+    <div class="lang-en">
+      <h2><span class="num">9</span> Tips and troubleshooting</h2>
+      <ul>
+        <li><strong>Engine not working:</strong> make sure the page is open over HTTPS or a local server (<code>http://</code>), not from a local <code>file://</code> file, and that your browser supports WebAssembly.</li>
+        <li><strong>Slow first load:</strong> expected because the engine files are downloaded. Once that finishes, later visits are much faster.</li>
+        <li><strong>Full failed:</strong> in “Auto” mode the site switches to Lite automatically and keeps working; you can also pick Lite manually in Settings.</li>
+        <li><strong>Phone:</strong> the interface is fully responsive; use portrait or landscape, and tapping and dragging work on the board.</li>
+        <li><strong>Refreshing does not show the latest version:</strong> the browser may briefly keep an old copy; hard-reload or open the site in a private tab.</li>
+        <li><strong>Keyboard shortcuts:</strong> move between interface elements with <kbd>Tab</kbd> and activate buttons with <kbd>Enter</kbd> or <kbd>Space</kbd>; every button is labelled for screen readers.</li>
+      </ul>
+    </div>
   </section>
 
   <section id="privacy">
-    <h2><span class="num">10</span> الخصوصية والتراخيص</h2>
-    <p>جميع الحسابات والتحليلات تجري داخل متصفحك؛ لا يوجد خادم خاص بالموقع ولا تتبّع. تُحمَّل بيانات الافتتاحيات والألغاز من ملفات الموقع نفسه، ولا يُتصل بأي طرف خارجي إلا عند تفعيل قاعدة نهايات اللعب اختياريًا.</p>
-    <ul>
-      <li>محرك Stockfish 19 — رخصة GPLv3.</li>
-      <li>قواعد الشطرنج chess.js — رخصة BSD.</li>
-      <li>الألغاز والافتتاحيات من Lichess — رخصة CC0.</li>
-    </ul>
-    <p>راجع ملفات <code>licenses/</code> و<code>THIRD-PARTY.md</code> في المشروع للتفاصيل الكاملة.</p>
+    <div class="lang-ar">
+      <h2><span class="num">10</span> الخصوصية والتراخيص</h2>
+      <p>جميع الحسابات والتحليلات تجري داخل متصفحك؛ لا يوجد خادم خاص بالموقع ولا تتبّع. تُحمَّل بيانات الافتتاحيات والألغاز من ملفات الموقع نفسه، ولا يُتصل بأي طرف خارجي إلا عند تفعيل قاعدة نهايات اللعب اختياريًا.</p>
+      <ul>
+        <li>محرك Stockfish 19 — رخصة GPLv3.</li>
+        <li>قواعد الشطرنج chess.js — رخصة BSD.</li>
+        <li>الألغاز والافتتاحيات من Lichess — رخصة CC0.</li>
+      </ul>
+      <p>راجع ملفات <code>licenses/</code> و<code>THIRD-PARTY.md</code> في المشروع للتفاصيل الكاملة.</p>
+    </div>
+    <div class="lang-en">
+      <h2><span class="num">10</span> Privacy and licences</h2>
+      <p>All computation and analysis happens inside your browser; the site has no server of its own and no tracking. Opening and puzzle data are loaded from the site's own files, and no third party is contacted unless you opt in to the endgame tablebase.</p>
+      <ul>
+        <li>Stockfish 19 engine — GPLv3 licence.</li>
+        <li>chess.js chess rules — BSD licence.</li>
+        <li>Puzzles and openings from Lichess — CC0 licence.</li>
+      </ul>
+      <p>See the <code>licenses/</code> folder and <code>THIRD-PARTY.md</code> in the project for full details.</p>
+    </div>
   </section>
 
   <footer>
-    <p><a href="./">العودة إلى التطبيق</a> · Midnight Board — تحليل شطرنج احترافي داخل متصفحك</p>
+    <p class="lang-ar"><a href="./">العودة إلى التطبيق</a> · Midnight Board — تحليل شطرنج احترافي داخل متصفحك</p>
+    <p class="lang-en"><a href="./">Back to the app</a> · Midnight Board — professional chess analysis in your browser</p>
   </footer>
 </main>
+<script>
+(function () {
+  var KEY = "mb.v3.settings";
+  var btn = document.getElementById("guideLangBtn");
+  function readLang() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || "{}");
+      return s && s.lang === "en" ? "en" : "ar";
+    } catch (err) { return "ar"; }
+  }
+  function apply(lang) {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.title = lang === "ar" ? "دليل الاستخدام — Midnight Board" : "User Guide — Midnight Board";
+    btn.textContent = lang === "ar" ? "English" : "العربية";
+    btn.setAttribute("aria-label", lang === "ar" ? "Switch to English" : "التبديل إلى العربية");
+    btn.title = lang === "ar" ? "English" : "العربية";
+  }
+  btn.addEventListener("click", function () {
+    var next = document.documentElement.lang === "ar" ? "en" : "ar";
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
+      s.lang = next;
+      localStorage.setItem(KEY, JSON.stringify(s));
+    } catch (err) { /* ignore */ }
+    apply(next);
+  });
+  apply(readLang());
+})();
+</script>
 </body>
 </html>
